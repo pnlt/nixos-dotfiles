@@ -41,7 +41,7 @@
             plugins = ["phone-skill"];
           })
         (mkSkill {src = ./skills;} {
-          plugins = ["nix-patch" "nix-triage" "squad" "dev-flow"];
+          plugins = ["nix-patch" "nix-triage" "squad" "dev-flow" "flake-upgrade"];
         })
         (anthropics.skills {
           prefix = "anthropics-";
@@ -84,13 +84,14 @@
             src = pkgs.fetchFromGitHub {
               owner = "0xc000022070";
               repo = "skills";
-              rev = "95c377d33d72cce933ebbf61d82ddcda1446956b";
-              sha256 = "sha256-Jzwkcfv2lwQAYwiR3Mkwo2VsIknRRIjOsvfUIt+ZptI=";
+              rev = "3401144dd81e4598b0a2d598f90cc81139615c9b";
+              sha256 = "sha256-xeQuN7/xupKrW3baZFk6Y5owG70vylqe32amHQtwQ9M=";
             };
           } {
             plugins = [
               "commit"
               "qa-fleet"
+              "adversarial-tests"
             ];
           })
         (mkSkill {
