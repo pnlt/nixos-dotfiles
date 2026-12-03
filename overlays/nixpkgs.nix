@@ -134,6 +134,12 @@
           ./patches/browsers/larger-picker-window.patch
           ./patches/browsers/fix-url-argument-injection.patch
         ];
+      postFixup =
+        (old.postFixup or "")
+        + ''
+          substituteInPlace "$out/share/applications/software.Browsers.desktop" \
+            --replace-fail "Exec=browsers %u" "Exec=$out/bin/browsers %u"
+        '';
     });
   })
   (_final: prev: {
