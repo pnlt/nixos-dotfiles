@@ -36,6 +36,7 @@ with inputs; [
     builtins.removeAttrs extra ["scripts"]
     // {myScripts = extra.scripts;})
   agentic-flake.overlays.default
+  (_final: _prev: {hyprscreenshot = hyprscreenshot.packages.${system}.default;})
   (final: _prev: {
     phone = final.callPackage "${luisquin-config}/pkgs/phone" {};
     ttygate = final.callPackage "${luisquin-config}/pkgs/ttygate" {};

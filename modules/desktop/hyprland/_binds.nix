@@ -39,7 +39,6 @@
     lib.getExe package;
 
   hyprPrintScreen = let
-    askTargetCmd = "${lib.getExe pkgs.hyprshot} -m output --clipboard-only";
     allTargetsCmd = "${grimblastCmd} --notify copy screen";
     evalCmd = "${hyprctlCmd} monitors all -j | ${lib.getExe pkgs.jq} \". | length\"";
   in
@@ -47,7 +46,8 @@
       if [ "$(${evalCmd})" -eq 1 ]; then
         exec ${allTargetsCmd}
       else
-        exec ${askTargetCmd}
+        monitor="$(${hyprctlCmd} -j monitors | ${lib.getExe pkgs.jq} -er '.[] | select(.focused).name')" || exit 1
+        exec ${lib.getExe pkgs.hyprshot} -m output -m "$monitor" --clipboard-only
       fi
     '';
 
@@ -137,7 +137,7 @@ in
     (b "ALT + SPACE" (dspExec "${hex} dictation toggle"))
     (b "${mainMod} + SHIFT + SPACE" (dspExec "fcitx5-remote -t"))
 
-    (b "${mainMod} + SHIFT + S" (dspExec "${grimblastCmd} --freeze --notify copy area"))
+    (b "${mainMod} + SHIFT + S" (dspExec "${lib.getExe pkgs.hyprscreenshot} --notify"))
     (b "${mainMod} + Print" (dspExec "${grimblastCmd} --notify copy active"))
     (b "Print" (dspExec (toString hyprPrintScreen)))
 

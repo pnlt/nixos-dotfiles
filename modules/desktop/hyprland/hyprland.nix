@@ -393,6 +393,7 @@
 
         permission = [
           (allowExe (lib.getExe pkgs.grim) "screencopy")
+          (allowExe "${pkgs.hyprscreenshot}/bin/.hyprscreenshot-wrapped" "screencopy")
           (allowPathRegex "/nix/store/[^/]+-zen[^/]*/bin/(zen|zen-beta|zen-twilight)" "screencopy")
           (allowExe (lib.getExe pkgs.obs-studio) "screencopy")
           (allowExe xdph "screencopy")

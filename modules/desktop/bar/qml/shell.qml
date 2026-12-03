@@ -155,7 +155,7 @@ ShellRoot {
     readonly property var silent: [
         { app: /claude|codex|gemini|opencode|aider|cursor|copilot|herdr/i },
         { app: /^notify-send$/i, summary: /\b(claude|codex|gemini|opencode|aider)\b/i },
-        { app: /grimblast|hyprshot/i }
+        { app: /grimblast|hyprshot|^Screenshot$/i }
     ]
     // OSD readouts pop up but are not worth keeping
     readonly property var ignored: [{ app: /^dunstify$/i }]
