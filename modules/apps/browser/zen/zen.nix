@@ -121,7 +121,7 @@
           ];
         };
 
-        spaceRouting.defaultExternalRoute = spaces."Development".id;
+        spaceRouting.defaultExternalRoute = "little-window";
 
         pinsForce = true;
         pinsForceAction = "demote";
@@ -260,7 +260,6 @@
           };
         };
 
-        keyboardShortcutsVersion = 21;
         keyboardShortcuts =
           [
             {

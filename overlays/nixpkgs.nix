@@ -7,6 +7,15 @@
           ./patches/bat/idempotent-cache-build.patch
         ];
     });
+    # Backport https://github.com/NixOS/nixpkgs/pull/596044 until it reaches nixos-unstable.
+    hadolint = let
+      inherit (prev.haskell.lib.compose) doJailbreak justStaticExecutables;
+      inherit (prev) haskellPackages;
+    in
+      justStaticExecutables (haskellPackages.hadolint.override {
+        spdx = doJailbreak haskellPackages.spdx;
+        language-docker = doJailbreak haskellPackages.language-docker;
+      });
     fastfetch-unwrapped = prev.fastfetch-unwrapped.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./patches/fastfetch/keep-kitty-direct-cursor-aligned-in-tmux.patch];
     });

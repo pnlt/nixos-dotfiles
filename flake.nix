@@ -3,6 +3,11 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Rider security update pending https://github.com/NixOS/nixpkgs/pull/593357
+    nixpkgs-rider = {
+      url = "github:NixOS/nixpkgs/7de8d3249c11c224c6518875405e953b209926ef";
+      flake = false;
+    };
     nixpkgs-extra = {
       url = "github:0xc000022070/nixpkgs-extra";
       inputs = {

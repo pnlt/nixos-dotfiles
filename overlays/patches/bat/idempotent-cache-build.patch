@@ -1,65 +1,87 @@
 diff --git a/src/assets/build_assets.rs b/src/assets/build_assets.rs
+index 5efae71..b8ec40d 100644
 --- a/src/assets/build_assets.rs
 +++ b/src/assets/build_assets.rs
-@@ -54,5 +53,0 @@
--    } else {
--        println!(
--            "No themes were found in '{}', using the default set",
--            theme_dir.to_string_lossy()
--        );
-@@ -80,5 +74,0 @@
--    } else {
--        println!(
--            "No syntaxes were found in '{}', using the default set.",
--            syntax_dir.to_string_lossy()
--        );
-@@ -108 +98 @@
+@@ -119,14 +119,14 @@ fn write_assets(
+     progress: &mut dyn Write,
+ ) -> Result<()> {
+     let _ = std::fs::create_dir_all(target_dir);
 -    asset_to_cache(
 +    let themes_changed = asset_to_cache(
-@@ -114 +104 @@
+         theme_set,
+         &target_dir.join("themes.bin"),
+         "theme set",
+         COMPRESS_THEMES,
+         progress,
+     )?;
 -    asset_to_cache(
 +    let syntaxes_changed = asset_to_cache(
-@@ -121 +111 @@
+         syntax_set,
+         &target_dir.join("syntaxes.bin"),
+         "syntax set",
+@@ -134,23 +134,32 @@ fn write_assets(
+         progress,
+     )?;
+
 -    if let Some(acknowledgements) = acknowledgements {
 +    let acknowledgements_changed = if let Some(acknowledgements) = acknowledgements {
-@@ -127,2 +117,4 @@
+         asset_to_cache(
+             acknowledgements,
+             &target_dir.join("acknowledgements.bin"),
+             "acknowledgements",
+             COMPRESS_ACKNOWLEDGEMENTS,
+             progress,
 -        )?;
 -    }
 +        )?
 +    } else {
 +        false
 +    };
-@@ -130,6 +122,14 @@
--    print!(
+
+-    write!(
+-        progress,
 -        "Writing metadata to folder {} ... ",
 -        target_dir.to_string_lossy()
--    );
+-    )?;
 -    crate::assets_metadata::AssetsMetadata::new(current_version).save_to_folder(target_dir)?;
--    println!("okay");
+-    writeln!(progress, "okay")?;
 +    let metadata_changed =
 +        match crate::assets_metadata::AssetsMetadata::load_from_folder(target_dir) {
 +            Ok(Some(metadata)) => !metadata.is_compatible_with(current_version),
 +            _ => true,
 +        };
-+
 +    if themes_changed || syntaxes_changed || acknowledgements_changed || metadata_changed {
-+        print!(
++        write!(
++            progress,
 +            "Writing metadata to folder {} ... ",
 +            target_dir.to_string_lossy()
-+        );
++        )?;
 +        crate::assets_metadata::AssetsMetadata::new(current_version).save_to_folder(target_dir)?;
-+        println!("okay");
++        writeln!(progress, "okay")?;
 +    }
-@@ -163,2 +163 @@
+
+     Ok(())
+ }
+@@ -179,15 +188,19 @@ fn asset_to_cache<T: serde::Serialize>(
+     description: &str,
+     compressed: bool,
+     progress: &mut dyn Write,
 -) -> Result<()> {
--    print!("Writing {description} to {} ... ", path.to_string_lossy());
 +) -> Result<bool> {
-@@ -165,0 +165,5 @@
++    let contents = asset_to_contents(asset, description, compressed)?;
 +    if std::fs::read(path).is_ok_and(|cached| cached == contents) {
 +        return Ok(false);
 +    }
 +
-+    print!("Writing {description} to {} ... ", path.to_string_lossy());
-@@ -169 +173 @@
+     write!(
+         progress,
+         "Writing {description} to {} ... ",
+         path.to_string_lossy()
+     )?;
+-    let contents = asset_to_contents(asset, description, compressed)?;
+     std::fs::write(path, &contents[..])
+         .map_err(|_| format!("Could not save {description} to {}", path.to_string_lossy()))?;
+     writeln!(progress, "okay")?;
 -    Ok(())
 +    Ok(true)
+ }
