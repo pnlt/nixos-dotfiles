@@ -126,9 +126,9 @@
         pinsForce = true;
         pinsForceAction = "demote";
         pins = {
-          "Telegram Web" = {
+          "X" = {
             id = "5065293b-1c04-40ee-ba1d-99a231873864";
-            url = "https://web.telegram.org/k/";
+            url = "https://x.com/";
             isEssential = true;
           };
           "Hacker News" = {
