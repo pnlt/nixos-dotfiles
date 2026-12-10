@@ -84,7 +84,14 @@
       };
     };
 
-    systemd.user.services.vicinae.Service.ExecStart =
-      lib.mkForce "${lib.getExe' config.programs.vicinae.package "vicinae"} server --no-extension-runtime";
+    systemd.user.services.vicinae = {
+      Unit = {
+        PartOf = lib.mkForce ["hyprland-session.target"];
+        After = lib.mkForce ["hyprland-session.target"];
+      };
+      Install.WantedBy = lib.mkForce ["hyprland-session.target"];
+      Service.ExecStart =
+        lib.mkForce "${lib.getExe' config.programs.vicinae.package "vicinae"} server --no-extension-runtime";
+    };
   };
 }

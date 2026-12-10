@@ -137,6 +137,22 @@
         "type": "github"
       }
     },
+    "community-umbriel-shaders": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796162800,
+        "narHash": "sha256-SAyx5D+t+A4ACpFaghkqGODFdsIfeNWyOaGUYWZSQbM=",
+        "owner": "noctalia-dev",
+        "repo": "community-umbriel-shaders",
+        "rev": "f90bedc2accae4349425e15a5306454eef661f64",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "community-umbriel-shaders",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1790899423,
@@ -691,6 +707,26 @@
         "type": "github"
       }
     },
+    "kwepaperpicker": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796677271,
+        "narHash": "sha256-N1czILcpqHqLlrE/Q2P15GhkOflHH2N/GJSicre2Ze0=",
+        "owner": "theblack-don",
+        "repo": "kwepaperpicker",
+        "rev": "e098ce637abade738860ed78c920cc045a166c3b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "theblack-don",
+        "repo": "kwepaperpicker",
+        "type": "github"
+      }
+    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -977,6 +1013,26 @@
         "type": "github"
       }
     },
+    "noctalia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796763623,
+        "narHash": "sha256-dQ75iyKGt+UJWJ3raTljJP9Kj4PAt8gslrGn2DnjuoQ=",
+        "owner": "noctalia-dev",
+        "repo": "noctalia",
+        "rev": "6465dad5b0eaf93e0c3f7150446a0994469ecdb8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "noctalia",
+        "type": "github"
+      }
+    },
     "nyx-terminal": {
       "locked": {
         "lastModified": 1795864138,
@@ -1058,6 +1114,7 @@
       "inputs": {
         "agentic-flake": "agentic-flake",
         "bun2nix": "bun2nix",
+        "community-umbriel-shaders": "community-umbriel-shaders",
         "direnv-instant": "direnv-instant",
         "disko": "disko",
         "encore": "encore",
@@ -1069,6 +1126,7 @@
         "home-manager": "home-manager",
         "hyprscreenshot": "hyprscreenshot",
         "import-tree": "import-tree",
+        "kwepaperpicker": "kwepaperpicker",
         "lanzaboote": "lanzaboote",
         "llm-agents": "llm-agents",
         "luciole": "luciole",
@@ -1079,11 +1137,13 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-extra": "nixpkgs-extra",
         "nixpkgs-rider": "nixpkgs-rider",
+        "noctalia": "noctalia",
         "nyx-terminal": "nyx-terminal",
         "preservation": "preservation",
         "rust-overlay": "rust-overlay",
         "sops-nix": "sops-nix",
         "systems": "systems_4",
+        "umbriel": "umbriel",
         "zen-browser": "zen-browser"
       }
     },
@@ -1270,6 +1330,48 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "umbriel": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
+      },
+      "locked": {
+        "lastModified": 1796806643,
+        "narHash": "sha256-A/eXICFAJbvSJhBK4iYWxjMYjGm9regvcLnqkD5GY7w=",
+        "owner": "noctalia-dev",
+        "repo": "umbriel",
+        "rev": "e79cecdecc46ea750940e9694a47d5da13a10424",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "umbriel",
+        "type": "github"
+      }
+    },
+    "xdg-desktop-portal-umbriel": {
+      "inputs": {
+        "nixpkgs": [
+          "umbriel",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796737064,
+        "narHash": "sha256-j74BuybejIxsnURWtjN0Ja6hZTaa3dRNfVlPfgvVl0g=",
+        "owner": "noctalia-dev",
+        "repo": "xdg-desktop-portal-umbriel",
+        "rev": "605ae52badf5895c9c7d9fc577fb152f2aed5896",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "xdg-desktop-portal-umbriel",
         "type": "github"
       }
     },

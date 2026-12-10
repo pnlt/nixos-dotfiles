@@ -23,6 +23,22 @@
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    umbriel = {
+      url = "github:noctalia-dev/umbriel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    community-umbriel-shaders = {
+      url = "github:noctalia-dev/community-umbriel-shaders";
+      flake = false;
+    };
+    kwepaperpicker = {
+      url = "github:theblack-don/kwepaperpicker";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     systems.url = "github:nix-systems/default";
     hyprscreenshot = {
       url = "github:hyprwm/hyprscreenshot";

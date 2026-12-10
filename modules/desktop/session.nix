@@ -11,6 +11,10 @@
       enable = true;
       sessions = [
         {
+          name = "umbriel";
+          command = ["${config.programs.umbriel.package}/bin/start-umbriel"];
+        }
+        {
           name = "hyprland";
           command = ["${pkgs.hyprland}/bin/start-hyprland"];
         }
@@ -37,7 +41,7 @@
         enable = true;
         settings = {
           initial_session = {
-            command = "${pkgs.hyprland}/bin/start-hyprland";
+            command = "${config.programs.umbriel.package}/bin/start-umbriel";
             user = "pnlt";
           };
           # The bare VT is sized to the smallest monitor (HDMI 1080p), so ttygate
