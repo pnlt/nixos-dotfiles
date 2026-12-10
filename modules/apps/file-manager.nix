@@ -17,7 +17,18 @@
     meshCameraFile = "${config.xdg.cacheHome}/ranger/mesh-camera";
   in {
     imports = [inputs.luciole.homeModules.default];
-    programs.luciole.enable = true;
+    programs.luciole = {
+      enable = true;
+      settings = {
+        schema_version = 1;
+        browser = {
+          color_scheme = "auto";
+          background_opacity = 0.72;
+          corner_radius_scale = 1.1;
+          use_ssd = true;
+        };
+      };
+    };
 
     programs.ranger = {
       enable = true;
