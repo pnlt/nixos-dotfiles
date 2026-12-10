@@ -14,7 +14,7 @@
         font-size = "18";
         gtk-titlebar = "false";
         window-show-tab-bar = "never";
-        custom-shader = "/home/pnlt/nixos-dotfiles/config/ghostty/shaders/cursor.glsl";
+        custom-shader = "/home/pnlt/nixos-dotfiles/config/ghostty/shaders/lantern-cursor-linux.glsl";
       };
     };
   };
