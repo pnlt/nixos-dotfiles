@@ -7,7 +7,7 @@
   }: {
     programs.dconf.enable = true;
 
-    programs.ttygate = {
+    programs.ttygate = lib.mkIf (!config.services.displayManager.noctalia-greeter.enable) {
       enable = true;
       sessions = [
         {
@@ -37,7 +37,7 @@
       # graphical-desktop.nix turns speechd on by mkDefault for any desktop. no
       # screen reader here, and its module probes leave unreaped children behind.
       speechd.enable = false;
-      greetd = {
+      greetd = lib.mkIf (!config.services.displayManager.noctalia-greeter.enable) {
         enable = true;
         settings = {
           initial_session = {

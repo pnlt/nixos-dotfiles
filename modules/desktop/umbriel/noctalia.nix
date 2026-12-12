@@ -25,6 +25,7 @@
           font_family = "IoskeleyMono Nerd Font Mono";
           corner_radius_scale = 1.15;
           polkit_agent = false;
+          greeter_sync.auto_sync = true;
           telemetry_enabled = false;
           clipboard_enabled = true;
           avatar_path = "${config.home.homeDirectory}/.local/share/noctalia/icons/doyeeun-face.png";
@@ -32,6 +33,30 @@
           umbriel_audio_provider_enabled = true;
           umbriel_overview_type_to_launch_enabled = true;
           umbriel_overview_close_on_launch_enabled = true;
+          session.actions = [
+            {
+              action = "lock";
+              shortcut = "1";
+            }
+            {
+              action = "logout";
+              shortcut = "2";
+            }
+            {
+              action = "reboot_uefi";
+              label = "BIOS";
+              shortcut = "3";
+            }
+            {
+              action = "reboot";
+              shortcut = "4";
+            }
+            {
+              action = "shutdown";
+              shortcut = "5";
+              variant = "destructive";
+            }
+          ];
           animation = {
             enabled = true;
             speed = 1.4;

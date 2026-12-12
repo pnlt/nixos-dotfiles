@@ -1,0 +1,236 @@
+diff --git a/src/greeter/greeter_config_io.cpp b/src/greeter/greeter_config_io.cpp
+index 7d43340..b51c293 100644
+--- a/src/greeter/greeter_config_io.cpp
++++ b/src/greeter/greeter_config_io.cpp
+@@ -1140,6 +1140,10 @@ namespace greeter::config {
+     return writeFileAtomically(path, content);
+   }
+
++  bool writeStateFile(const std::filesystem::path& path, std::string_view content) {
++    return writeFileAtomically(path, content);
++  }
++
+   void clearConfigDiagnostics() { g_diagnostics.clear(); }
+
+   const std::vector<ConfigDiagnostic>& configDiagnostics() { return g_diagnostics; }
+diff --git a/src/greeter/greeter_config_store.h b/src/greeter/greeter_config_store.h
+index 0218515..ceef3d6 100644
+--- a/src/greeter/greeter_config_store.h
++++ b/src/greeter/greeter_config_store.h
+@@ -3,6 +3,7 @@
+ #include <filesystem>
+ #include <optional>
+ #include <string>
++#include <string_view>
+ #include <unordered_map>
+ #include <vector>
+
+@@ -125,6 +126,7 @@ namespace greeter::config {
+
+   [[nodiscard]] GreeterSyncFile loadSync(const std::filesystem::path& path);
+   [[nodiscard]] bool writeSync(const std::filesystem::path& path, const GreeterSyncFile& sync);
++  [[nodiscard]] bool writeStateFile(const std::filesystem::path& path, std::string_view content);
+
+   // Parse failures are retained for the greeter UI, which can show a useful
+   // on-screen diagnostic instead of silently falling back to defaults.
+diff --git a/src/greeter/greeter_surface.cpp b/src/greeter/greeter_surface.cpp
+index 8fc3a68..a36c3f1 100644
+--- a/src/greeter/greeter_surface.cpp
++++ b/src/greeter/greeter_surface.cpp
+@@ -41,6 +41,7 @@
+ #include <cstdlib>
+ #include <cstring>
+ #include <filesystem>
++#include <fstream>
+ #include <linux/input-event-codes.h>
+ #include <nlohmann/json.hpp>
+ #include <pwd.h>
+@@ -584,6 +585,29 @@ void GreeterSurface::initialize(RenderContext* context) {
+     m_firmwareButton->setTooltip("Restart to UEFI firmware setup");
+   }
+
++  if (const char* manifestPath = std::getenv("NOCTALIA_GREETER_SOUNDTRACKS")) {
++    if (const char* statePath = std::getenv("NOCTALIA_GREETER_SOUNDTRACK_STATE")) {
++      std::ifstream manifest(manifestPath);
++      std::string path;
++      std::string title;
++      while (std::getline(manifest, path, '\t') && std::getline(manifest, title)) {
++        std::error_code error;
++        m_soundtrackNames.push_back(std::filesystem::is_regular_file(path, error) ? title : "");
++      }
++      if (std::ranges::any_of(m_soundtrackNames, [](const auto& name) { return !name.empty(); })) {
++        m_soundtrackStatePath = statePath;
++        m_soundtrackButton = makePowerButton(
++            "player-track-next", ColorRole::Secondary, ColorRole::OnSecondary, [this]() { changeSoundtrack(true); }
++        );
++        m_soundtrackButton->setTooltip("Next soundtrack");
++        m_soundtrackMuteButton = makePowerButton(
++            "volume", ColorRole::Secondary, ColorRole::OnSecondary, [this]() { changeSoundtrack(false); }
++        );
++        refreshSoundtrack();
++      }
++    }
++  }
++
+   const auto applySyncedPowerButton = [](Button* button, std::string_view action, std::string_view fallbackTooltip) {
+     if (button == nullptr) {
+       return;
+@@ -603,7 +627,8 @@ void GreeterSurface::initialize(RenderContext* context) {
+
+   m_root.setAnimationManager(&m_animations);
+   // Keep state changes immediate to avoid hover flicker.
+-  for (Button* btn : {m_shutdownButton, m_rebootButton, m_firmwareButton}) {
++  for (Button* btn :
++       {m_shutdownButton, m_rebootButton, m_firmwareButton, m_soundtrackButton, m_soundtrackMuteButton}) {
+     if (btn != nullptr) {
+       btn->setAnimationManager(nullptr);
+     }
+@@ -1040,7 +1065,8 @@ bool GreeterSurface::updateClock() {
+   const std::string date = m_clockEnabled ? formatLocalUnixTime(second, m_clockDateFormat) : std::string{};
+   const bool timeChanged = m_clockTimeLabel->setText(time);
+   const bool dateChanged = m_clockDateLabel->setText(date);
+-  return timeChanged || dateChanged;
++  const bool soundtrackChanged = refreshSoundtrack();
++  return timeChanged || dateChanged || soundtrackChanged;
+ }
+
+ void GreeterSurface::syncScaledTypography() {
+@@ -1326,6 +1352,7 @@ void GreeterSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
+   }
+
+   layoutPowerButtons(ox, oy, sw, sh);
++  layoutSoundtrackButtons(ox, oy, sw, sh);
+   layoutClock(ox, oy, sw, sh, panelX, panelY, panelWidth, panelHeight);
+
+   if (!m_passwordVisible && showsUserDropdown()) {
+@@ -2415,6 +2442,11 @@ void GreeterSurface::rebuildFocusRing() {
+     m_focusRing.push_back({m_shutdownButton->inputArea(), []() { power::powerOff(); }});
+   }
+
++  if (m_soundtrackButton != nullptr) {
++    m_focusRing.push_back({m_soundtrackButton->inputArea(), [this]() { changeSoundtrack(true); }});
++    m_focusRing.push_back({m_soundtrackMuteButton->inputArea(), [this]() { changeSoundtrack(false); }});
++  }
++
+   // Keep focus on whatever was focused before the rebuild, if still present.
+   m_focusIndex = -1;
+   for (std::size_t i = 0; i < m_focusRing.size(); ++i) {
+@@ -2801,6 +2833,91 @@ void GreeterSurface::layoutPowerButtons(float ox, float oy, float sw, float sh)
+   }
+ }
+
++bool GreeterSurface::refreshSoundtrack() {
++  if (m_soundtrackButton == nullptr) {
++    return false;
++  }
++
++  std::size_t track = 0;
++  bool muted = false;
++  std::ifstream state(m_soundtrackStatePath);
++  state >> track >> muted;
++  if (track >= m_soundtrackNames.size() || m_soundtrackNames[track].empty()) {
++    const auto first = std::ranges::find_if(m_soundtrackNames, [](const auto& name) { return !name.empty(); });
++    track = static_cast<std::size_t>(first - m_soundtrackNames.begin());
++  }
++  if (track == m_selectedSoundtrack && muted == m_soundtrackMuted && m_soundtrackButton->label() != nullptr) {
++    return false;
++  }
++
++  m_selectedSoundtrack = track;
++  m_soundtrackMuted = muted;
++  m_soundtrackButton->setText(m_soundtrackNames[track]);
++  m_soundtrackMuteButton->setGlyph(muted ? "volume-off" : "volume");
++  m_soundtrackMuteButton->setTooltip(muted ? "Unmute soundtrack" : "Mute soundtrack");
++  return true;
++}
++
++void GreeterSurface::changeSoundtrack(bool advance) {
++  const bool wasStale = refreshSoundtrack();
++  auto track = m_selectedSoundtrack;
++  if (advance) {
++    do {
++      track = (track + 1) % m_soundtrackNames.size();
++    } while (m_soundtrackNames[track].empty());
++  }
++  const bool muted = advance ? m_soundtrackMuted : !m_soundtrackMuted;
++  const std::string state = std::to_string(track) + (muted ? " 1\n" : " 0\n");
++  const bool saved = greeter::config::writeStateFile(m_soundtrackStatePath, state);
++  if ((saved && refreshSoundtrack()) || wasStale) {
++    requestLayout();
++  }
++}
++
++void GreeterSurface::layoutSoundtrackButtons(float ox, float oy, float sw, float sh) {
++  if (m_soundtrackButton == nullptr) {
++    return;
++  }
++  const float size = Style::controlHeight();
++  const float gap = Style::spaceSm();
++  const float margin = Style::spaceLg();
++  const float trackWidth = Style::scaled(190.0f);
++  const float right = ox + sw - margin;
++  float y = oy + sh - size - margin;
++  if (m_powerButtonsPosition == "bottom-right") {
++    y -= size + gap;
++  }
++  if (m_schemeSelectorPosition == "bottom-right") {
++    y -= Style::controlHeightSm() + gap;
++  }
++
++  m_soundtrackMuteButton->setSize(size, size);
++  m_soundtrackMuteButton->setPosition(right - size, y);
++  m_soundtrackButton->setSize(trackWidth, size);
++  m_soundtrackButton->setPosition(right - size - gap - trackWidth, y);
++  auto* label = m_soundtrackButton->label();
++  label->setFontSize(Style::fontSizeBody());
++  label->setMaxWidth(trackWidth - size - gap);
++  label->measure(*m_renderContext);
++  for (Button* button : {m_soundtrackButton, m_soundtrackMuteButton}) {
++    button->setRadius(Style::scaledRadius(Style::controlHeightBase * 0.5f));
++    button->setGlyphSize(Style::fontSizeBody());
++    button->layout(*m_renderContext);
++    auto* glyph = button->glyph();
++    const auto metrics = m_renderContext->measureGlyph(glyph->codepoint(), glyph->fontSize());
++    const float glyphWidth = metrics.right - metrics.left;
++    const float glyphHeight = metrics.bottom - metrics.top;
++    const bool showsTitle = button == m_soundtrackButton;
++    const float contentWidth = glyphWidth + (showsTitle ? gap + label->width() : 0.0f);
++    const float left = std::round((button->width() - contentWidth) * 0.5f);
++    glyph->setPosition(left - metrics.left, std::round((size - glyphHeight) * 0.5f - metrics.top));
++    glyph->setSize(std::max(1.0f, glyphWidth), std::max(1.0f, glyphHeight));
++    if (showsTitle) {
++      label->setPosition(left + glyphWidth + gap, std::round((size - label->height()) * 0.5f));
++    }
++  }
++}
++
+ void GreeterSurface::layoutClock(
+     const float ox, const float oy, const float sw, const float sh, const float panelX, const float panelY,
+     const float panelWidth, const float panelHeight
+diff --git a/src/greeter/greeter_surface.h b/src/greeter/greeter_surface.h
+index c2ad6b9..05f2941 100644
+--- a/src/greeter/greeter_surface.h
++++ b/src/greeter/greeter_surface.h
+@@ -134,6 +134,9 @@ private:
+   void layoutPanelUserSelector(float x, float y, float w, float h);
+   void layoutPanelSessionSelector(float x, float y, float w, float h);
+   void layoutPowerButtons(float ox, float oy, float sw, float sh);
++  void layoutSoundtrackButtons(float ox, float oy, float sw, float sh);
++  bool refreshSoundtrack();
++  void changeSoundtrack(bool advance);
+   void
+   layoutClock(float ox, float oy, float sw, float sh, float panelX, float panelY, float panelWidth, float panelHeight);
+   void commitImmediateFrame(bool layout);
+@@ -232,6 +235,12 @@ private:
+   Input* m_passwordField = nullptr;
+   Button* m_loginButton = nullptr;
+   Button* m_backButton = nullptr;
++  Button* m_soundtrackButton = nullptr;
++  Button* m_soundtrackMuteButton = nullptr;
++  std::string m_soundtrackStatePath;
++  std::vector<std::string> m_soundtrackNames;
++  std::size_t m_selectedSoundtrack = 0;
++  bool m_soundtrackMuted = false;
+   Label* m_statusLabel = nullptr;
+   RectNode* m_configErrorBanner = nullptr;
+   Label* m_configErrorHeading = nullptr;

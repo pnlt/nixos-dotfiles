@@ -32,6 +32,14 @@
     drift = prev.drift.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./patches/drift/search-videos-too.patch];
     });
+    noctalia-greeter = prev.noctalia-greeter.overrideAttrs (old: {
+      patches =
+        (old.patches or [])
+        ++ [
+          ./patches/noctalia-greeter/soundtrack-controls.patch
+          ./patches/noctalia-greeter/show-soundtrack-waveform.patch
+        ];
+    });
     sunshine = prev.sunshine.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./patches/sunshine/replace-repaired-client.patch];
     });
