@@ -43,6 +43,9 @@
     sunshine = prev.sunshine.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./patches/sunshine/replace-repaired-client.patch];
     });
+    zoxide = prev.zoxide.overrideAttrs (old: {
+      patches = (old.patches or []) ++ [./patches/zoxide/acronym-matching.patch];
+    });
   })
   (final: _prev: {
     rtk = final.llm-agents.rtk.overrideAttrs (_oldAttrs: {
@@ -50,9 +53,6 @@
         mkdir -p $out/share/rtk/hooks
         cp -r hooks/* $out/share/rtk/hooks/
       '';
-    });
-    zoxide = prev.zoxide.overrideAttrs (old: {
-      patches = (old.patches or []) ++ [./patches/zoxide/acronym-matching.patch];
     });
   })
   (_final: prev: rec {
