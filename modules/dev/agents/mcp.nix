@@ -39,7 +39,6 @@
           args = [
             "--executablePath"
             (lib.getExe nixosConfig.programs.helium.package)
-            "--headless"
             "--isolated"
           ];
           reapWhenIdle = true;
