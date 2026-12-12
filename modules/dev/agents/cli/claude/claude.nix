@@ -87,6 +87,7 @@
           "image-preview@better-claude" = true;
           "prompt-rail@oikon48" = true;
           "rust-analyzer-lsp@claude-plugins-official" = true;
+          "typescript-lsp@claude-plugins-official" = true;
           # luisquin also enables swift-lsp; it needs sourcekit-lsp (Xcode side).
         };
 
@@ -101,7 +102,6 @@
         tui = "fullscreen";
         showThinkingSummaries = true;
         autoCompactWindow = 200000;
-        voiceEnabled = true;
         voice = {
           enabled = true;
           mode = "hold";
