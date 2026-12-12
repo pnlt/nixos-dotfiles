@@ -237,7 +237,26 @@
           border_width = 1;
         };
 
-        dock.enabled = false;
+        dock = {
+          enabled = false;
+          layer = "overlay";
+          reserve_space = false;
+          background_opacity = 0.0;
+          compositor_blur = false;
+          shadow = false;
+          show_dots = true;
+          launcher_position = "start";
+          launcher_custom_image = "${pkgs.scribbled-icons}/share/icons/Scribbled/512x512/apps/noctalia.png";
+          pinned = [
+            "dev.noctalia.luciole"
+            "com.mitchellh.ghostty"
+            "zen-beta"
+            "helium"
+            "discord"
+            "com.obsproject.Studio"
+            "steam"
+          ];
+        };
         desktop_widgets.enabled = false;
         calendar.enabled = false;
         weather.enabled = false;

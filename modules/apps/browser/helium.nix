@@ -1,4 +1,18 @@
 {inputs, ...}: {
+  flake.modules.homeManager.browser = {
+    nixosConfig,
+    pkgs,
+    ...
+  }: let
+    inherit (nixosConfig.programs.helium) package flags;
+    helium = package.override {inherit flags;};
+  in {
+    xdg.dataFile."applications/helium.desktop".source = pkgs.runCommandLocal "helium.desktop" {} ''
+      substitute "${helium}/share/applications/helium.desktop" "$out" \
+        --replace-fail "Icon=${helium}/share/icons/hicolor/256x256/apps/helium.png" "Icon=helium"
+    '';
+  };
+
   flake.modules.nixos.browser = {
     pkgs,
     lib,

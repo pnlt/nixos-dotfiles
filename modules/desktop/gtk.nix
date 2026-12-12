@@ -2,6 +2,7 @@
   flake.modules.homeManager.desktop = {pkgs, ...}: {
     # Global multiplier on GTK4 animation clocks (1.0 = default)
     home.sessionVariables.GTK_SLOWDOWN = "0.1";
+    home.packages = [pkgs.adwaita-icon-theme];
 
     gtk = {
       enable = true;
@@ -16,8 +17,8 @@
       };
 
       iconTheme = {
-        name = "Adwaita";
-        package = pkgs.adwaita-icon-theme;
+        name = "Scribbled";
+        package = pkgs.scribbled-icons;
       };
     };
   };

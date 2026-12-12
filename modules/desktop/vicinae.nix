@@ -2,15 +2,12 @@
   flake.modules.homeManager.desktop = {
     config,
     lib,
-    pkgs,
     ...
   }: let
     inherit (config.home) homeDirectory;
 
-    iconTheme = "Tela-pink-dark";
+    iconTheme = config.gtk.iconTheme.name;
   in {
-    home.packages = [pkgs.tela-icon-theme];
-
     programs.vicinae = {
       enable = true;
       systemd.enable = true;

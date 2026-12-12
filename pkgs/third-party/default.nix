@@ -11,5 +11,6 @@ pkgs: {
   linear-tui = pkgs.callPackage ./linear-tui {};
   inherit (pkgs.callPackages ./pi-packages {}) pi-diff-review pi-subagents;
   px0 = pkgs.callPackage ./px0 {};
+  scribbled-icons = pkgs.callPackage ./scribbled-icons {};
   vimix-gtk-themes = pkgs.callPackage ./vimix-gtk-themes {};
 }

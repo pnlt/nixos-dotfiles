@@ -101,6 +101,10 @@ in
       action = "spawn ${noctalia} msg panel-toggle launcher";
       repeat = false;
     };
+    "Mod+D" = {
+      action = "spawn ${noctalia} msg dock-toggle";
+      repeat = false;
+    };
     "Mod+Escape" = {
       action = "spawn ${noctalia} msg panel-toggle session";
       repeat = false;
