@@ -41,13 +41,10 @@
               if cfg.tui
               then [pkgs.ght]
               else []
-            )
-            ++ (
-              if cfg.cli
-              then [pkgs.gh]
-              else []
             );
         };
+
+        programs.gh.enable = cfg.cli;
       };
     };
 }

@@ -6,5 +6,13 @@
       cli = true; # gh
       tui = true; # ght
     };
+
+    programs.gh = {
+      gitCredentialHelper.enable = false;
+      settings = {
+        git_protocol = "https";
+        aliases.co = "pr checkout";
+      };
+    };
   };
 }
