@@ -6,9 +6,9 @@
       x11.enable = true;
       hyprcursor.enable = false;
 
-      name = "Vimix-Cursors";
+      name = "Bibata-Modern-Ice";
       size = 32;
-      package = pkgs.vimix-cursor-theme;
+      package = pkgs.bibata-cursors;
     };
   };
 }
