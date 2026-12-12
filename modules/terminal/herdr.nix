@@ -12,12 +12,14 @@
     plugins = [
       pkgs.herdr-autoname
       pkgs.herdr-pluck
+      pkgs.herdr-radar
       pkgs.herdr-recall
       pkgs.herdr-sesh
+      pkgs.herdr-tmux-bridge
     ];
 
     pluginEntry = pkg: let
-      manifest = lib.importTOML "${pkg}/herdr-plugin.toml";
+      manifest = builtins.fromTOML (builtins.unsafeDiscardStringContext (builtins.readFile "${pkg}/herdr-plugin.toml"));
     in {
       plugin_id = manifest.id;
       name = manifest.name;
@@ -32,6 +34,13 @@
     pluginRegistry = pkgs.writeText "herdr-plugins.json" (
       builtins.toJSON (map pluginEntry plugins)
     );
+
+    radar = (lib.importTOML "${pkgs.herdr-radar}/share/herdr-radar/managed.toml").ui;
+    ownerCell = {
+      token = "$owner";
+      fg = "#9ccfd8";
+    };
+    withOwner = map (lib.concatMap (cell: [cell] ++ lib.optional (builtins.isAttrs cell && cell.token == "$group_stale") ownerCell));
   in {
     programs.herdr = {
       enable = true;
@@ -81,38 +90,20 @@
             delay_seconds = 1;
           };
 
-          # `$icon` comes from herdr-autoname's reported metadata, `$last` from
-          # herdr-recall's. Agent rows carry the terminal title already, so only
-          # the plain-pane rows below show the last command.
-          sidebar = {
-            agents.rows_by_agent = builtins.listToAttrs (
-              map (agent: {
-                name = agent;
-                value = [
-                  ["state_icon" "$icon" "state_text"]
-                  ["terminal_title_stripped"]
-                  ["workspace" "tab"]
-                ];
-              }) [
-                "claude"
-                "codex"
-                "agy"
-                "opencode"
-                "pi"
-              ]
-            );
-
-            agents.rows = [
-              ["state_icon" "$icon" "state_text"]
-              ["terminal_title_stripped"]
-              ["$last"]
-            ];
-
-            spaces.rows = [
-              ["state_icon" "$icon" "workspace"]
-              ["branch" "git_status"]
-            ];
+          sidebar = lib.recursiveUpdate radar.sidebar {
+            agents.rows = withOwner radar.sidebar.agents.rows ++ [["$last"]];
+            agents.rows_by_agent = lib.mapAttrs (_: withOwner) radar.sidebar.agents.rows_by_agent;
           };
+
+          tab_bar_right_separator = " · ";
+          tab_bar_right = [
+            {
+              type = "command";
+              command = ''cat "${config.xdg.stateHome}/herdr/plugins/hhdebb.herdr-radar/tabbar''${HERDR_SESSION:+-$HERDR_SESSION}.txt"'';
+              interval_seconds = 6;
+              timeout_seconds = 2;
+            }
+          ];
         };
 
         keys = {
@@ -175,6 +166,12 @@
       run install -Dm644 ${pluginRegistry} "$HOME/.config/herdr/plugins.json"
     '';
 
+    xdg.configFile."herdr/config.toml".onChange = lib.mkForce ''
+      if env -u HERDR_SOCKET_PATH ${herdr} --session hub status server | ${lib.getExe pkgs.gnugrep} -q '^status: running'; then
+        env -u HERDR_SOCKET_PATH ${herdr} --session hub server reload-config || true
+      fi
+    '';
+
     # An override replaces the whole manifest; extend the bundled one so it
     # follows herdr bumps.
     xdg.configFile."herdr/agent-detection/claude.toml".text =
@@ -192,6 +189,16 @@
           '(?i)\bfrom clipboard[\s│┃]*$',
         ]
       '';
+
+    xdg.configFile."herdr/plugins/config/hhdebb.herdr-radar/config.toml".text = ''
+      variant = "font"
+      follow_appearance = false
+    '';
+
+    xdg.dataFile.fonts = {
+      source = "${pkgs.herdr-radar}/share/fonts/truetype";
+      recursive = true;
+    };
 
     home.packages = [pkgs.herdr-recall];
 

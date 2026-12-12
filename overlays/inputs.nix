@@ -38,6 +38,7 @@ with inputs; [
   agentic-flake.overlays.default
   (_final: _prev: {hyprscreenshot = hyprscreenshot.packages.${system}.default;})
   (final: _prev: {
+    herdr-tmux-bridge = final.callPackage "${luisquin-config}/pkgs/herdr-tmux-bridge" {};
     phone = final.callPackage "${luisquin-config}/pkgs/phone" {};
     ttygate = final.callPackage "${luisquin-config}/pkgs/ttygate" {};
   })

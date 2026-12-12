@@ -5,6 +5,7 @@ pkgs: {
   chrome-devtools-mcp = pkgs.callPackage ./chrome-devtools-mcp {};
   drift = pkgs.callPackage ./drift {};
   herdr-pluck = pkgs.callPackage ./herdr-pluck {};
+  herdr-radar = pkgs.callPackage ./herdr-radar {};
   herdr-sesh = pkgs.callPackage ./herdr-sesh {};
   knots = pkgs.callPackage ./knots {};
   linear-tui = pkgs.callPackage ./linear-tui {};

@@ -58,6 +58,7 @@
             (kit.mkTerminalStatusCmd "clear" "claude")
             (kit.mkAudioCmd [kit.sounds.ifarm])
             herdrSession
+            ''[ -z "''${TMUX_PANE:-}" ] || env -u HERDR_PANE_ID -u HERDR_SOCKET_PATH HERDR_SESSION=hub ${lib.getExe pkgs.herdr-tmux-bridge} adopt "$TMUX_PANE" >/dev/null 2>&1 || true''
           ];
         })
       ];

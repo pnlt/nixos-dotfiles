@@ -19,6 +19,9 @@
     fastfetch-unwrapped = prev.fastfetch-unwrapped.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./patches/fastfetch/keep-kitty-direct-cursor-aligned-in-tmux.patch];
     });
+    herdr-tmux-bridge = prev.herdr-tmux-bridge.overrideAttrs (old: {
+      patches = (old.patches or []) ++ [./patches/herdr-tmux-bridge/mirror-both-tmux-sockets.patch];
+    });
     hyprland = prev.hyprland.overrideAttrs (old: {
       patches =
         (old.patches or [])
