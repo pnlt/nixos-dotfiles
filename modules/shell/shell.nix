@@ -1,5 +1,9 @@
 {
-  flake.modules.homeManager.shell = {lib, ...}: {
+  flake.modules.homeManager.shell = {
+    lib,
+    pkgs,
+    ...
+  }: {
     programs.zsh.initContent = builtins.readFile ./.zshrc;
 
     programs.direnv-instant.enable = true;
@@ -10,6 +14,7 @@
       settings.update_check = false;
     };
     programs.fzf.historyWidget.command = "";
+    programs.zoxide.package = lib.mkForce pkgs.zoxide;
 
     programs.fastfetch.settings.logo = lib.mkForce {
       type = "kitty-direct";

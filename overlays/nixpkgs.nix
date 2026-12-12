@@ -43,6 +43,9 @@
         cp -r hooks/* $out/share/rtk/hooks/
       '';
     });
+    zoxide = prev.zoxide.overrideAttrs (old: {
+      patches = (old.patches or []) ++ [./patches/zoxide/acronym-matching.patch];
+    });
   })
   (_final: prev: rec {
     codex = prev.llm-agents.codex.overrideAttrs (old: let
