@@ -227,7 +227,8 @@
             position = [0 0];
             scale = 1.25;
             focus_at_startup = true;
-            vrr = "fullscreen";
+            hdr = "off";
+            vrr = "disabled";
             direct_scanout = true;
             workspaces = ["♥" "♦" "♠"];
           };
@@ -372,7 +373,6 @@
             }
             {
               match.app_id = "^steam_app_[0-9]+$";
-              vrr = "always";
               confine_pointer = true;
               border_effect = "off";
             }
