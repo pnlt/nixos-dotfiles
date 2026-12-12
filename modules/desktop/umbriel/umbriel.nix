@@ -313,6 +313,13 @@
               default_scrolling_extent = 1.0;
             }
             {
+              match = {
+                app_id = "^zen-beta$";
+                is_focused = true;
+              };
+              opacity = 0.9;
+            }
+            {
               match.title = "^(Picture in picture|Picture-in-Picture)$";
               default_floating = true;
               default_pinned = true;
