@@ -66,9 +66,15 @@
       value = "window-move-to-workspace ${name} --create";
     })
     wsNames);
+  wsColumnMoveBinds = builtins.listToAttrs (lib.imap1 (i: name: {
+      name = "Mod+Ctrl+Shift+${toString i}";
+      value = "column-move-to-workspace ${name} --create";
+    })
+    wsNames);
 in
   wsFocusBinds
   // wsMoveBinds
+  // wsColumnMoveBinds
   // {
     "Mod+Return" = {
       action = "spawn ${ghostty}";
@@ -192,6 +198,11 @@ in
     "Mod+Alt+J" = "window-move-down";
     "Mod+Alt+K" = "window-move-up";
     "Mod+Alt+L" = "column-move-right";
+
+    "Mod+Shift+J" = "window-move-to-workspace-next";
+    "Mod+Shift+K" = "window-move-to-workspace-previous";
+    "Mod+Ctrl+Shift+J" = "column-move-to-workspace-next";
+    "Mod+Ctrl+Shift+K" = "column-move-to-workspace-previous";
 
     "Mod+Left" = "window-focus-left";
     "Mod+Right" = "window-focus-right";
