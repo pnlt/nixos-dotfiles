@@ -11,6 +11,27 @@
   hex = lib.getExe config.programs.hex.package;
   jq = lib.getExe pkgs.jq;
 
+  closeColumn = pkgs.writeShellScript "umbriel-close-column" ''
+    set -o pipefail
+    focused="$(${umbriel} focused-window --json)" || exit 0
+    ids="$(${umbriel} windows --json | ${jq} -r --argjson focused "$focused" '
+      def same_column:
+        .workspace == $focused.workspace and .output == $focused.output
+        and .column == $focused.column;
+
+      select(($focused.column | type) == "number" and $focused.column >= 0
+        and $focused.workspace != "" and $focused.output != "" and $focused.id != "")
+      | select(any(.[]; .id == $focused.id and same_column))
+      | .[] | select(same_column)
+      | .id | strings | select(length > 0)
+    ')" || exit 1
+    [ -n "$ids" ] || exit 0
+
+    while IFS= read -r id; do
+      ${umbriel} msg window-close "$id"
+    done <<< "$ids"
+  '';
+
   # Focus a parked ghostty window on its named workspace, or create and launch it there.
   parkedTerminal = {
     name,
@@ -183,6 +204,10 @@ in
     };
 
     "Mod+Q" = "window-close";
+    "Mod+Shift+Q" = {
+      action = "spawn ${closeColumn}";
+      repeat = false;
+    };
     "Mod+O" = "overview-toggle";
     "Mod+Shift+O" = {
       action = "overview-toggle spread";
