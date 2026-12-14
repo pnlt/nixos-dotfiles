@@ -1,0 +1,221 @@
+diff --git a/main.go b/main.go
+index 614557e..36efa46 100644
+--- a/main.go
++++ b/main.go
+@@ -8,6 +8,7 @@ import (
+ 	"io"
+ 	"net"
+ 	"os"
++	"os/exec"
+ 	"path"
+ 	"regexp"
+ 	"strconv"
+@@ -22,14 +23,15 @@ var version = "unknown"
+ 
+ func main() {
+ 	debug, showVersion, unmuteAll, muteAll := false, false, false, false
+-	var volumeStr string
++	var volumeStr, umbriel string
+ 
+ 	flag.Usage = func() {
+ 		fmt.Fprintf(flag.CommandLine.Output(), "Usage: %s [flags]\n", APP_NAME)
+ 		flag.PrintDefaults()
+ 	}
+ 	flag.BoolVar(&unmuteAll, "unmute-all", false, "Unmute all pulseaudio sinks(reverts any previous change)")
+-	flag.BoolVar(&muteAll, "mute-all", false, "Mute the sink inputs of every Hyprland client that is playing audio")
++	flag.BoolVar(&muteAll, "mute-all", false, "Mute playback streams owned by windows that are playing audio")
++	flag.StringVar(&umbriel, "umbriel", "", "Path to Umbriel for window lookup")
+ 	flag.StringVar(&volumeStr, "volume", "", "Adjust volume (e.g., '5+', '10-')")
+ 	flag.BoolVar(&showVersion, "version", false, "Print the program version")
+ 	flag.BoolVar(&debug, "debug", false, "Send debug logs to stderr")
+@@ -80,12 +82,12 @@ func main() {
+ 			log.Pretty.Error1(err.Error())
+ 		}
+ 	} else if muteAll {
+-		log.Info().Msg("the goal now is to mute every Hyprland client")
+-		pids, err := hyprClientPids()
++		log.Info().Msg("mute playback streams owned by windows")
++		pids, err := windowPIDs(umbriel)
+ 		if err != nil {
+-			log.Err(err).Msg("couldn't get Hyprland clients...")
++			log.Err(err).Msg("couldn't get window PIDs")
+ 			lw.Close()
+-			log.Pretty.Error1("couldn't get Hyprland clients")
++			log.Pretty.Error1(err.Error())
+ 		}
+ 
+ 		if err := muteSinkInputsOf(paClient, pids); err != nil {
+@@ -95,40 +97,26 @@ func main() {
+ 		}
+ 	} else if volumeChange != nil {
+ 		log.Info().Msg("adjust volume of the active window")
+-		performActiveWindowAction(lw, func(pid int) error {
++		performActiveWindowAction(lw, umbriel, func(pid int) error {
+ 			return adjustSinkInputVolume(paClient, pid, volumeChange)
+ 		}, "couldn't adjust sink input volume")
+ 	} else {
+ 		log.Info().Msg("mute the sink input of the active window")
+-		performActiveWindowAction(lw, func(pid int) error {
++		performActiveWindowAction(lw, umbriel, func(pid int) error {
+ 			return toggleSinkInputMute(paClient, pid)
+ 		}, "couldn't toggle sink input mute")
+ 	}
+ }
+ 
+-func performActiveWindowAction(lw io.WriteCloser, action func(int) error, errMsg string) {
+-	signature := os.Getenv(SIGNATURE_ENV_KEY)
+-	log.Trace().Str("hyprland_is", signature).Send()
+-
+-	if signature == "" {
+-		msg := fmt.Sprintf("couldn't get '%s' environment variable, unable to initialize IPC client", SIGNATURE_ENV_KEY)
+-		log.Error().Msg(msg)
+-		lw.Close()
+-		log.Pretty.Fatal(msg)
+-	}
+-
+-	hyprClient := hypr_ipc.MustClient(signature)
+-
+-	window, err := hyprClient.ActiveWindow()
++func performActiveWindowAction(lw io.WriteCloser, umbriel string, action func(int) error, errMsg string) {
++	pid, err := activeWindowPID(umbriel)
+ 	if err != nil {
+-		log.Err(err).Msg("couldn't get active Hyprland window...")
++		log.Err(err).Msg("couldn't get active window")
+ 		lw.Close()
+-		log.Pretty.Error1("couldn't get active Hyprland window")
++		log.Pretty.Error1(err.Error())
+ 	}
+ 
+-	log.Debug().Any("active_window", window).Send()
+-
+-	if err := action(window.Pid); err != nil {
++	if err := action(pid); err != nil {
+ 		if errors.Is(err, ErrSinkInputNotFound) {
+ 			const msg = "couldn't find a sink input for active window"
+ 			log.Warn().Msg(msg)
+@@ -142,6 +130,61 @@ func performActiveWindowAction(lw io.WriteCloser, action func(int) error, errMsg
+ 	}
+ }
+ 
++func activeWindowPID(umbriel string) (int, error) {
++	if umbriel == "" {
++		signature := os.Getenv(SIGNATURE_ENV_KEY)
++		if signature == "" {
++			return 0, fmt.Errorf("couldn't get '%s' environment variable, unable to initialize IPC client", SIGNATURE_ENV_KEY)
++		}
++		window, err := hypr_ipc.MustClient(signature).ActiveWindow()
++		if err != nil {
++			return 0, fmt.Errorf("couldn't get active Hyprland window: %w", err)
++		}
++		log.Debug().Any("active_window", window).Send()
++		return window.Pid, nil
++	}
++
++	data, err := exec.Command(umbriel, "focused-window", "--json").Output()
++	if err != nil {
++		return 0, fmt.Errorf("couldn't get focused Umbriel window: %w", err)
++	}
++	var window struct {
++		PID int `json:"pid"`
++	}
++	if err := json.Unmarshal(data, &window); err != nil {
++		return 0, fmt.Errorf("couldn't read focused Umbriel window: %w", err)
++	}
++	if window.PID <= 1 {
++		return 0, errors.New("focused Umbriel window has no usable PID")
++	}
++	return window.PID, nil
++}
++
++func windowPIDs(umbriel string) (map[int]bool, error) {
++	if umbriel == "" {
++		return hyprClientPids()
++	}
++
++	data, err := exec.Command(umbriel, "windows", "--json").Output()
++	if err != nil {
++		return nil, fmt.Errorf("couldn't list Umbriel windows: %w", err)
++	}
++	var windows []struct {
++		PID int `json:"pid"`
++	}
++	if err := json.Unmarshal(data, &windows); err != nil {
++		return nil, fmt.Errorf("couldn't read Umbriel windows: %w", err)
++	}
++
++	pids := make(map[int]bool, len(windows))
++	for _, window := range windows {
++		if window.PID > 1 {
++			pids[window.PID] = true
++		}
++	}
++	return pids, nil
++}
++
+ // The IPC library's Client type no longer matches Hyprland's JSON, so only the pids are decoded.
+ func hyprClientPids() (map[int]bool, error) {
+ 	sock := path.Join(os.Getenv("XDG_RUNTIME_DIR"), "hypr", os.Getenv(SIGNATURE_ENV_KEY), ".socket.sock")
+diff --git a/main_test.go b/main_test.go
+new file mode 100644
+index 0000000..dd86c8e
+--- /dev/null
++++ b/main_test.go
+@@ -0,0 +1,58 @@
++package main
++
++import (
++	"maps"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"testing"
++)
++
++func TestUmbrielFocusedWindowPID(t *testing.T) {
++	sh, err := exec.LookPath("sh")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	for _, test := range []struct {
++		name string
++		json string
++		pid  int
++	}{
++		{"focused", `{"pid":1234}`, 1234},
++		{"no focus", `{"err":"no focused window"}`, 0},
++		{"invalid pid", `{"pid":-1}`, 0},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			umbriel := filepath.Join(t.TempDir(), "umbriel")
++			script := "#!" + sh + "\n[ \"$*\" = 'focused-window --json' ] || exit 1\nprintf '%s\\n' '" + test.json + "'\n"
++			if err := os.WriteFile(umbriel, []byte(script), 0700); err != nil {
++				t.Fatal(err)
++			}
++			pid, err := activeWindowPID(umbriel)
++			if pid != test.pid || (err != nil) != (test.pid == 0) {
++				t.Fatalf("activeWindowPID = (%d, %v), want PID %d", pid, err, test.pid)
++			}
++		})
++	}
++}
++
++func TestUmbrielWindowPIDs(t *testing.T) {
++	sh, err := exec.LookPath("sh")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	umbriel := filepath.Join(t.TempDir(), "umbriel")
++	script := "#!" + sh + "\n[ \"$*\" = 'windows --json' ] || exit 1\n" +
++		`printf '%s\n' '[{"pid":1234},{"pid":1234},{"pid":5678},{"pid":1},{"pid":-1},{}]'` + "\n"
++	if err := os.WriteFile(umbriel, []byte(script), 0700); err != nil {
++		t.Fatal(err)
++	}
++
++	pids, err := windowPIDs(umbriel)
++	want := map[int]bool{1234: true, 5678: true}
++	if err != nil || !maps.Equal(pids, want) {
++		t.Fatalf("windowPIDs = (%v, %v), want %v", pids, err, want)
++	}
++}

@@ -10,6 +10,8 @@
   luciole = lib.getExe config.programs.luciole.package;
   hex = lib.getExe config.programs.hex.package;
   jq = lib.getExe pkgs.jq;
+  wpctl = lib.getExe' pkgs.wireplumber "wpctl";
+  windowAudio = "${lib.getExe pkgs.hyprstfu} -umbriel ${umbriel}";
 
   closeColumn = pkgs.writeShellScript "umbriel-close-column" ''
     set -o pipefail
@@ -192,9 +194,30 @@ in
       action = "spawn ${noctalia} msg volume-up 3";
       allow_when_locked = true;
     };
+    "Mod+XF86AudioRaiseVolume" = "spawn ${wpctl} set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 3%+";
     "XF86AudioMute" = {
       action = "spawn ${noctalia} msg volume-mute";
       allow_when_locked = true;
+      repeat = false;
+    };
+    "Mod+F10" = {
+      action = "spawn ${windowAudio}";
+      repeat = false;
+    };
+    "Mod+Ctrl+F10" = {
+      action = "spawn ${windowAudio} -mute-all";
+      repeat = false;
+    };
+    "Mod+Shift+F10" = {
+      action = "spawn ${lib.getExe pkgs.hyprstfu} -unmute-all";
+      repeat = false;
+    };
+    "Mod+F11" = {
+      action = "spawn ${windowAudio} -volume 5-";
+      repeat = false;
+    };
+    "Mod+F12" = {
+      action = "spawn ${windowAudio} -volume 5+";
       repeat = false;
     };
     "XF86AudioMicMute" = {

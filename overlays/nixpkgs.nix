@@ -29,6 +29,18 @@
           ./patches/hyprland/scrolling-fs-restore-offset.patch
         ];
     });
+    hyprstfu = prev.hyprstfu.overrideAttrs (finalAttrs: old: {
+      version = "1.2.7";
+      src = prev.fetchFromGitHub {
+        owner = "luisnquin";
+        repo = "hyprstfu";
+        rev = "v${finalAttrs.version}";
+        hash = "sha256-8odAfoRvTRFyhjBQsvk00DhIXArZY30iMkfz8Rc1H84=";
+      };
+      vendorHash = "sha256-lKH9AHt4K3ohBq2fOiRwutUNm+OmC/dF7CYCLHzOGdM=";
+      ldflags = ["-X main.version=v${finalAttrs.version}"];
+      patches = (old.patches or []) ++ [./patches/hyprstfu/support-umbriel-focused-window.patch];
+    });
     drift = prev.drift.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./patches/drift/search-videos-too.patch];
     });
