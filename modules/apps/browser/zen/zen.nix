@@ -16,6 +16,13 @@
       setAsDefaultBrowser = true;
       enablePrivateDesktopEntry = true;
 
+      # Unreal Engine's Zen Storage Server creates ~/.zen, which makes Gecko's
+      # XDG fallback ignore ~/.config/zen. Pin the profile paths explicitly.
+      env = {
+        XRE_PROFILE_PATH = "${config.xdg.configHome}/zen/default";
+        XRE_PROFILE_LOCAL_PATH = "${config.xdg.cacheHome}/zen/default";
+      };
+
       profiles.default = {
         settings = {
           "zen.workspaces.continue-where-left-off" = true;
