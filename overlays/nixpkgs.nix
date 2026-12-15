@@ -127,9 +127,18 @@
       '';
     });
 
+    # Bump ahead of llm-agents.nix for #1641 O_TRUNC task log write-amplification fix.
+    antigravity-cli = prev.llm-agents.antigravity-cli.overrideAttrs (_old: {
+      version = "1.5.31";
+      src = prev.fetchurl {
+        url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.31-6688508300099584/linux-x64/cli_linux_x64.tar.gz";
+        hash = "sha512-uaxVGNEXqDoueFqdjoL5I6O5D8K6v0EvzpDTdNgmJ6G0DjtUiWQg5wsssuy92SuoPxSxQAylQ9N32hreNDe7mw==";
+      };
+    });
+
     freebuff = prev.callPackage ../pkgs/third-party/freebuff {};
 
-    llm-agents = prev.llm-agents // {inherit codex ccstatusline freebuff;};
+    llm-agents = prev.llm-agents // {inherit antigravity-cli codex ccstatusline freebuff;};
   })
   (_final: prev: {
     mako = prev.mako.overrideAttrs (old: {
