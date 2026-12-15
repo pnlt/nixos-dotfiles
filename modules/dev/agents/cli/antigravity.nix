@@ -127,6 +127,22 @@
             timeout = 2;
           }
         ];
+        sounds = {
+          SessionStart = [
+            {
+              type = "command";
+              command = kit.mkAudioCmd [kit.sounds.ifarm];
+              timeout = 5;
+            }
+          ];
+          Stop = [
+            {
+              type = "command";
+              command = kit.mkAudioCmd [kit.sounds.ifrtfy];
+              timeout = 5;
+            }
+          ];
+        };
       };
     };
   };
