@@ -1,7 +1,8 @@
 diff --git a/tui/src/config_update.rs b/tui/src/config_update.rs
+index a876a13..d69e940 100644
 --- a/tui/src/config_update.rs
 +++ b/tui/src/config_update.rs
-@@ -74,6 +74,7 @@
+@@ -75,6 +75,7 @@ pub(crate) fn format_config_error(err: &impl Display) -> String {
      format!("{err:#}")
  }
  
@@ -9,7 +10,7 @@ diff --git a/tui/src/config_update.rs b/tui/src/config_update.rs
  fn trusted_project_edit(project_path: &Path) -> ConfigEdit {
      let project_key = project_trust_key(project_path)
          .replace('\\', "\\\\")
-@@ -171,6 +172,7 @@
+@@ -172,6 +173,7 @@ pub(crate) async fn write_config_batch(
          .wrap_err("config/batchWrite failed in TUI")
  }
  
@@ -18,6 +19,7 @@ diff --git a/tui/src/config_update.rs b/tui/src/config_update.rs
      request_handle: AppServerRequestHandle,
      project_path: &Path,
 diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboarding_screen.rs
+index e240294..6583d79 100644
 --- a/tui/src/onboarding/onboarding_screen.rs
 +++ b/tui/src/onboarding/onboarding_screen.rs
 @@ -12,10 +12,7 @@
@@ -31,7 +33,7 @@ diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboar
  use codex_app_server_protocol::ServerNotification;
  use codex_exec_server::LOCAL_FS;
  use codex_git_utils::resolve_root_git_project_for_trust;
-@@ -36,9 +33,6 @@
+@@ -37,9 +34,6 @@ use crate::app_server_session::AppServerSession;
  use crate::clipboard_copy::CopyFormat;
  use crate::clipboard_copy::CopyStatus;
  use crate::config_update::RemoteProjectTrust;
@@ -41,18 +43,19 @@ diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboar
  use crate::empty_state_animation::Presentation;
  use crate::key_hint::KeyBindingListExt;
  use crate::legacy_core::config::Config;
-@@ -54,10 +48,8 @@
+@@ -58,11 +52,9 @@ use crate::tui::MouseCapture;
  use crate::tui::Tui;
  use crate::tui::TuiEvent;
  use color_eyre::eyre::Result;
 -use color_eyre::eyre::WrapErr;
+ use std::ops::ControlFlow;
  use std::sync::Arc;
  use std::sync::RwLock;
 -use uuid::Uuid;
  
  #[path = "directory_trust.rs"]
  mod directory_trust;
-@@ -90,6 +82,7 @@
+@@ -100,6 +92,7 @@ pub(crate) trait StepStateProvider {
  pub(crate) struct OnboardingScreen {
      request_frame: FrameRequester,
      steps: Vec<Step>,
@@ -60,7 +63,7 @@ diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboar
      remote_trust_key: Option<String>,
      is_done: bool,
      should_exit: bool,
-@@ -766,7 +759,7 @@
+@@ -976,7 +969,7 @@ fn discard_pending_input_on_trust_step_transition(
  
  async fn persist_selected_trust(
      onboarding_screen: &mut OnboardingScreen,
@@ -69,7 +72,7 @@ diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboar
  ) -> bool {
      let Some((trust_step_index, trust_target)) = onboarding_screen
          .steps
-@@ -785,56 +778,14 @@
+@@ -995,56 +988,14 @@ async fn persist_selected_trust(
          return false;
      };
  
@@ -133,7 +136,7 @@ diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboar
  }
  
  #[cfg(test)]
-@@ -1003,7 +954,7 @@
+@@ -1221,7 +1172,7 @@ mod tests {
      }
  
      #[tokio::test]
@@ -142,7 +145,7 @@ diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboar
          let mut onboarding_screen = OnboardingScreen {
              request_frame: FrameRequester::test_dummy(),
              steps: vec![Step::TrustDirectory(TrustDirectoryWidget {
-@@ -1026,17 +977,12 @@
+@@ -1244,17 +1195,12 @@ mod tests {
          let persisted =
              persist_selected_trust(&mut onboarding_screen, /*request_handle*/ None).await;
  

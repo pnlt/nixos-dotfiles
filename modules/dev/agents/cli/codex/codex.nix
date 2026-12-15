@@ -27,8 +27,8 @@
       '';
 
       settings = {
-        model = "gpt-6.2-sol";
-        model_reasoning_effort = "medium";
+        model = "gpt-6.3-astra";
+        model_reasoning_effort = "low";
         service_tier = "fast";
         project_doc_fallback_filenames = ["CLAUDE.md"];
 
