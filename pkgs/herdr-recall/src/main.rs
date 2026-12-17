@@ -31,7 +31,7 @@ fn main() {
             args.get(2).map(String::as_str),
         ),
         Some("show") => show(args.iter().any(|arg| arg == "--json")),
-        Some("mine") => mine(),
+        Some("mine") => mine(true),
         Some("park") => park(),
         _ => sync(),
     }
@@ -280,7 +280,7 @@ fn prune(live: &[String]) {
 fn park() {
     let spaces = agent_spaces(true);
     if !spaces.is_empty() {
-        match welcome::run(&spaces, &welcome::PARK) {
+        match welcome::run(&spaces, &welcome::PARK, false) {
             Ok(Some(_)) => {}
             Ok(None) => return,
             Err(err) => {
@@ -300,7 +300,7 @@ fn park() {
             }
         }
     });
-    mine();
+    mine(false);
 }
 
 struct Parked {
@@ -352,12 +352,12 @@ impl Parked {
     }
 }
 
-fn mine() {
+fn mine(premarked: bool) {
     let spaces = agent_spaces(false);
     if spaces.is_empty() {
         return;
     }
-    let picked = match welcome::run(&spaces, &welcome::START) {
+    let picked = match welcome::run(&spaces, &welcome::START, premarked) {
         Ok(Some(picked)) => picked,
         Ok(None) => return,
         Err(err) => {
