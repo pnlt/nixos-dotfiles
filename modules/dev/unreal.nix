@@ -12,19 +12,22 @@
         extraPkgs = p: [p.nspr p.nss p.at-spi2-core p.libxcomposite];
         extraBwrapArgs = ["--ro-bind /etc/protocols /etc/protocols"];
       }).run;
+    runner = pkgs.writeShellScript "kiln-ue-run" ''
+      if [[ "$1" == */UnrealEditor && -n "$WAYLAND_DISPLAY" ]]; then
+        export SDL_VIDEO_DRIVER="''${SDL_VIDEO_DRIVER:-wayland}"
+      elif [[ "$1" == */Build.sh ]]; then
+        export TZ=UTC
+      fi
+      exec ${runtime}/bin/steam-run "$@"
+    '';
     command = name: path:
       pkgs.writeShellScriptBin name ''
-        ${pkgs.lib.optionalString (name == "ue-build") "export TZ=UTC"}
-        ${pkgs.lib.optionalString (name == "UnrealEditor") ''
-          if [[ -n "$WAYLAND_DISPLAY" ]]; then
-            export SDL_VIDEO_DRIVER="''${SDL_VIDEO_DRIVER:-wayland}"
-          fi
-        ''}
-        exec ${runtime}/bin/steam-run "${engine}/${path}" "$@"
+        exec ${runner} "${engine}/${path}" "$@"
       '';
     editor = command "UnrealEditor" "Binaries/Linux/UnrealEditor";
   in {
     xdg.mimeApps.defaultApplications."application/x-uproject" = ["unreal-editor.desktop"];
+    xdg.configFile."kiln/ue-run".source = runner;
     home.packages = [
       editor
       (command "UnrealEditor-Cmd" "Binaries/Linux/UnrealEditor-Cmd")
