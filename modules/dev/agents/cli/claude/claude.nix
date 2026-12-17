@@ -8,6 +8,17 @@
   }: let
     kit = mkAgentKit {};
     sources = builtins.mapAttrs (_: pkgs.fetchFromGitHub) (lib.importJSON ./plugins-sources.json);
+    # redraw every 560ms and 240ms instead of 70ms and 120ms; the sweep keeps its pace
+    chatClean = pkgs.applyPatches {
+      name = "chat-clean";
+      src = sources.chat-clean;
+      postPatch = ''
+        substituteInPlace hooks/register.tsx \
+          --replace-fail 'clock.every(70,' 'clock.every(560,' \
+          --replace-fail 'sweepRef)) ?? 0) >> 3) % 4' 'sweepRef)) ?? 0)) % 4' \
+          --replace-fail 'clock.every(120,' 'clock.every(240,'
+      '';
+    };
   in {
     # not `programs.claude-code.plugins`: its per-entry links put mod files
     # outside the plugin directory, which claude refuses. Copied, not linked:
@@ -29,7 +40,7 @@
         }
         run mkdir -p "${skills}" "${stamps}"
         claudeMod phone ${pkgs.phone.claudePlugin}
-        claudeMod chat-clean ${sources.chat-clean}
+        claudeMod chat-clean ${chatClean}
       '';
 
     programs.claude-code = {
