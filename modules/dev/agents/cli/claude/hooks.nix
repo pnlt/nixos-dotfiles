@@ -86,6 +86,7 @@
             (kit.mkCancelNotificationCmd {sequenceId = "claude-awaiting-input";})
             (kit.mkAudioCmd [kit.sounds.ifrsig])
             "${lib.getExe interruptLog} || true"
+            "${lib.getExe pkgs.herdr-turn} mark || true"
           ];
         })
       ];

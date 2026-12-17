@@ -42,6 +42,7 @@ with inputs; [
     cccstatusline = final.callPackage "${luisquin-config}/pkgs/cccstatusline" {};
     herdr-radar = final.callPackage "${luisquin-config}/pkgs/herdr-radar" {};
     herdr-tmux-bridge = final.callPackage "${luisquin-config}/pkgs/herdr-tmux-bridge" {};
+    herdr-turn = final.callPackage "${luisquin-config}/pkgs/herdr-turn" {};
     phone = final.callPackage "${luisquin-config}/pkgs/phone" {};
     ttygate = final.callPackage "${luisquin-config}/pkgs/ttygate" {};
   })
