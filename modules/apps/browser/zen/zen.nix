@@ -171,8 +171,6 @@
               };
 
               "State" = {
-                # Zen's first-run ID migration only matches URL pins and spaces.
-                id = "482bc905-c00c-4c49-8a56-367668bf70b9";
                 folderIcon = "chrome://browser/skin/zen-icons/selectable/eye.svg";
                 isGroup = true;
                 isFolderCollapsed = true;
