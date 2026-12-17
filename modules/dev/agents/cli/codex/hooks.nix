@@ -29,7 +29,7 @@
                 matcher = "Bash";
                 commands = [
                   (kit.mkAudioCmd [kit.sounds.ifrtho])
-                  (lib.getExe (import ../../hooks/_command-rules.nix {inherit pkgs;}).codex)
+                  "${lib.getExe pkgs.agent-guard} codex"
                   "${phone} hook --harness codex"
                   "${rtk} hook codex"
                 ];

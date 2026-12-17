@@ -16,17 +16,6 @@
       runtimeInputs = [pkgs.git pkgs.jq pkgs.coreutils pkgs.gawk pkgs.gnugrep];
       text = builtins.readFile ../../hooks/diff-review.sh;
     };
-    rmGuard = pkgs.writeShellApplication {
-      name = "agent-rm-guard";
-      runtimeInputs = [pkgs.jq pkgs.gnugrep];
-      text = builtins.readFile ../../hooks/rm-guard.sh;
-    };
-    searchScopeGuard = pkgs.writeShellApplication {
-      name = "agent-search-scope-guard";
-      runtimeInputs = [pkgs.jq pkgs.coreutils];
-      text = builtins.readFile ../../hooks/search-scope-guard.sh;
-    };
-    commandRules = (import ../../hooks/_command-rules.nix {inherit pkgs;}).claude;
     interruptLog = pkgs.writeShellApplication {
       name = "agent-interrupt-log";
       runtimeInputs = [pkgs.jq pkgs.coreutils pkgs.gnugrep];
@@ -128,18 +117,7 @@
         })
       ];
       PreToolUse = [
-        (kit.mkCmdEntry {
-          matcher = "Bash";
-          commands = [(lib.getExe rmGuard)];
-        })
-        (kit.mkCmdEntry {
-          matcher = "Bash";
-          commands = [(lib.getExe commandRules)];
-        })
-        (kit.mkCmdEntry {
-          matcher = "Bash|Grep";
-          commands = [(lib.getExe searchScopeGuard)];
-        })
+        (kit.mkCmdEntry {commands = ["${lib.getExe pkgs.agent-guard} claude"];})
         (kit.mkCmdEntry {
           matcher = "Bash";
           commands = [config.programs.claude-code.hooks."rtk-rewrite.sh"];
