@@ -84,14 +84,15 @@
             src = pkgs.fetchFromGitHub {
               owner = "0xc000022070";
               repo = "skills";
-              rev = "3401144dd81e4598b0a2d598f90cc81139615c9b";
-              sha256 = "sha256-xeQuN7/xupKrW3baZFk6Y5owG70vylqe32amHQtwQ9M=";
+              rev = "bbf2bc9443d4d0d57af12d32f6fb1e65d8acfd81";
+              sha256 = "sha256-axKPOYeYURtDXGsunuAwN6qDBwR7/3VKaoU+aTBrqcg=";
             };
           } {
             plugins = [
               "commit"
               "qa-fleet"
               "adversarial-tests"
+              "cleanup-disk"
             ];
           })
         (mkSkill {
