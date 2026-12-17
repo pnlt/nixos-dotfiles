@@ -301,6 +301,14 @@
               default_maximize = true;
             }
             {
+              match.app_id = "^kiln$";
+              default_floating = true;
+              default_floating_size_px = {
+                width = 960;
+                height = 640;
+              };
+            }
+            {
               match.app_id = "^dev\\.noctalia\\.Noctalia$";
               default_floating = true;
               default_floating_size_px = {
