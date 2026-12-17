@@ -540,6 +540,13 @@ fn active_pane<'a>(panes: &'a [JsonValue], tab_id: &str) -> Option<&'a JsonValue
 /// Directory a space is named and iconified after. `cwd` is preferred over
 /// `foreground_cwd`: a child process that chdirs elsewhere must not drag the
 /// whole space along with it.
+fn tokens_held(current: &JsonValue, tokens: &[String]) -> bool {
+    tokens.iter().all(|token| {
+        let (key, want) = token.split_once('=').unwrap_or((token, ""));
+        str_at(current, &["tokens", key]) == Some(want)
+    })
+}
+
 fn space_cwd(pane: &JsonValue) -> Option<&str> {
     str_at(pane, &["cwd"]).or_else(|| str_at(pane, &["foreground_cwd"]))
 }
@@ -833,7 +840,7 @@ impl Namer {
                 .and_then(|tab_id| space_pane(panes, tab_id))
                 .and_then(space_cwd);
             if let Some(cwd) = cwd {
-                self.report_space_icon(ws_id, cwd);
+                self.report_space_icon(ws_id, cwd, Some(ws));
             }
         }
         self.name_spaces(panes, workspaces);
@@ -859,7 +866,8 @@ impl Namer {
     /// A twin number is only knowable from the whole list, so every space is
     /// named in one pass rather than each on its own.
     fn name_spaces(&self, panes: &[JsonValue], workspaces: &[JsonValue]) {
-        for (ws_id, name) in number_twins(self.space_bases(panes, workspaces, None), self.cfg.max_len)
+        for (ws_id, name) in
+            number_twins(self.space_bases(panes, workspaces, None), self.cfg.max_len)
         {
             let label = workspaces
                 .iter()
@@ -948,21 +956,26 @@ impl Namer {
 
     /// State is written after the call, so a failed report is retried.
     fn report_icon(&self, scope: &str, id: &str, icon: &str) {
-        if self.icons.get(id).as_deref() == Some(icon) {
+        self.report_tokens(scope, id, &[format!("icon={icon}")], None);
+    }
+
+    /// Herdr drops a pane's metadata when its agent changes, so the server's
+    /// own tokens, when at hand, decide instead of the local cache.
+    fn report_tokens(&self, scope: &str, id: &str, tokens: &[String], current: Option<&JsonValue>) {
+        let value = tokens.join("\u{1f}");
+        let fresh = match current {
+            Some(current) => tokens_held(current, tokens),
+            None => self.icons.get(id).as_deref() == Some(value.as_str()),
+        };
+        if fresh {
             return;
         }
-        let token = format!("icon={icon}");
-        let reported = herdr_ok(&[
-            scope,
-            "report-metadata",
-            id,
-            "--source",
-            METADATA_SOURCE,
-            "--token",
-            &token,
-        ]);
-        if reported {
-            self.icons.set(id, icon);
+        let mut args = vec![scope, "report-metadata", id, "--source", METADATA_SOURCE];
+        for token in tokens {
+            args.extend(["--token", token.as_str()]);
+        }
+        if herdr_ok(&args) {
+            self.icons.set(id, &value);
         }
     }
 
@@ -976,14 +989,19 @@ impl Namer {
         ) else {
             return;
         };
-        self.report_icon("pane", pane_id, &self.cfg.agent_icon(agent));
+        let mut tokens = vec![format!("icon={}", self.cfg.agent_icon(agent))];
+        if let Some(cwd) = str_at(pane, &["foreground_cwd"]).or_else(|| str_at(pane, &["cwd"])) {
+            tokens.push(format!("tech={}", self.cfg.dir_icon(cwd)));
+        }
+        self.report_tokens("pane", pane_id, &tokens, Some(pane));
     }
 
-    fn report_space_icon(&self, ws_id: &str, cwd: &str) {
+    fn report_space_icon(&self, ws_id: &str, cwd: &str, current: Option<&JsonValue>) {
         if !self.cfg.icons {
             return;
         }
-        self.report_icon("workspace", ws_id, &self.cfg.dir_icon(cwd));
+        let token = format!("icon={}", self.cfg.dir_icon(cwd));
+        self.report_tokens("workspace", ws_id, &[token], current);
     }
 
     fn name_from_cwd(&self, cwd: &str) -> Option<String> {
@@ -1020,7 +1038,7 @@ impl Namer {
             return;
         };
         if let Some(cwd) = space_cwd(&pane) {
-            self.report_space_icon(ws_id, cwd);
+            self.report_space_icon(ws_id, cwd, None);
         }
         let Some(base) = naming.then(|| self.name_for_space(&pane)).flatten() else {
             return;
@@ -1366,14 +1384,20 @@ mod tests {
         assert_eq!(decide_tab("2", number, None, "nvim"), Action::Rename);
         // label already ours but state was lost
         assert_eq!(decide_tab("nvim", number, None, "nvim"), Action::Skip);
-        assert_eq!(decide_tab("nvim", number, Some("nvim"), "nvim"), Action::Skip);
+        assert_eq!(
+            decide_tab("nvim", number, Some("nvim"), "nvim"),
+            Action::Skip
+        );
         // our own tab, new program
         assert_eq!(
             decide_tab("nvim", number, Some("nvim"), "cargo"),
             Action::Rename
         );
         // herdr reset the label under us
-        assert_eq!(decide_tab("2", number, Some("nvim"), "nvim"), Action::Rename);
+        assert_eq!(
+            decide_tab("2", number, Some("nvim"), "nvim"),
+            Action::Rename
+        );
         // user rename wins
         assert_eq!(
             decide_tab("logs", number, Some("nvim"), "cargo"),
@@ -1392,10 +1416,9 @@ mod tests {
 
     #[test]
     fn spaces_are_adopted_once_then_only_ours_to_rename() {
-        let decide_space =
-            |label: &str, last_set: Option<&str>, name: &str| -> Action {
-                decide(space_eligible(label, last_set), label, last_set, name)
-            };
+        let decide_space = |label: &str, last_set: Option<&str>, name: &str| -> Action {
+            decide(space_eligible(label, last_set), label, last_set, name)
+        };
         // herdr's own cwd-derived label, never touched by us
         assert_eq!(decide_space("acme", None, ".dotfiles"), Action::Rename);
         assert_eq!(decide_space(".dotfiles", None, ".dotfiles"), Action::Record);
@@ -1548,9 +1571,8 @@ mod tests {
                 .map(|(id, base)| ((*id).to_owned(), (*base).to_owned()))
                 .collect::<Vec<_>>()
         };
-        let names = |out: Vec<(String, String)>| {
-            out.into_iter().map(|(_, name)| name).collect::<Vec<_>>()
-        };
+        let names =
+            |out: Vec<(String, String)>| out.into_iter().map(|(_, name)| name).collect::<Vec<_>>();
 
         // a name nobody shares never grows a number
         assert_eq!(
@@ -1575,10 +1597,7 @@ mod tests {
         );
         // the number lives inside the length budget, not past it
         assert_eq!(
-            names(number_twins(
-                bases(&[("a", "abcdef"), ("b", "abcdef")]),
-                6
-            )),
+            names(number_twins(bases(&[("a", "abcdef"), ("b", "abcdef")]), 6)),
             ["abcdef", "abcd 2"]
         );
     }
@@ -1698,6 +1717,15 @@ mod tests {
         assert_eq!(cfg.icon_or("go", ICON_DIR), "go");
         cfg.set("icon.", "x");
         assert!(!cfg.icon_overrides.contains_key(""));
+    }
+
+    #[test]
+    fn tokens_held_needs_every_token_on_the_server() {
+        let pane: JsonValue = r#"{"tokens": {"icon": "a", "tech": "b"}}"#.parse().unwrap();
+        let bare: JsonValue = "{}".parse().unwrap();
+        assert!(tokens_held(&pane, &["icon=a".into(), "tech=b".into()]));
+        assert!(!tokens_held(&pane, &["icon=a".into(), "tech=c".into()]));
+        assert!(!tokens_held(&bare, &["icon=a".into()]));
     }
 
     #[test]
