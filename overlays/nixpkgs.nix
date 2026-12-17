@@ -106,27 +106,6 @@
           '';
       });
 
-    ccstatusline = prev.llm-agents.ccstatusline.overrideAttrs (old: {
-      patches =
-        (old.patches or [])
-        ++ [
-          ./patches/ccstatusline/responsive-width-profiles.patch
-        ];
-
-      # Upstream installs only the entry point straight out of $src, which both
-      # steps over the patched copy and drops the chunks it imports
-      # (dist/ccstatusline-*.js, hooks-*.js, index-*.js ...).
-      installPhase = ''
-        runHook preInstall
-        mkdir -p $out/lib $out/bin
-        cp -r dist $out/lib/ccstatusline
-        chmod +x $out/lib/ccstatusline/ccstatusline.js
-        patchShebangs $out/lib/ccstatusline/ccstatusline.js
-        ln -s $out/lib/ccstatusline/ccstatusline.js $out/bin/ccstatusline
-        runHook postInstall
-      '';
-    });
-
     # Bump ahead of llm-agents.nix for #1641 O_TRUNC task log write-amplification fix.
     antigravity-cli = prev.llm-agents.antigravity-cli.overrideAttrs (_old: {
       version = "1.5.31";
@@ -138,7 +117,7 @@
 
     freebuff = prev.callPackage ../pkgs/third-party/freebuff {};
 
-    llm-agents = prev.llm-agents // {inherit antigravity-cli codex ccstatusline freebuff;};
+    llm-agents = prev.llm-agents // {inherit antigravity-cli codex freebuff;};
   })
   (_final: prev: {
     mako = prev.mako.overrideAttrs (old: {

@@ -39,6 +39,7 @@ with inputs; [
   (_final: _prev: {hyprscreenshot = hyprscreenshot.packages.${system}.default;})
   (final: _prev: {
     agent-guard = final.callPackage "${luisquin-config}/pkgs/agent-guard" {};
+    cccstatusline = final.callPackage "${luisquin-config}/pkgs/cccstatusline" {};
     herdr-tmux-bridge = final.callPackage "${luisquin-config}/pkgs/herdr-tmux-bridge" {};
     phone = final.callPackage "${luisquin-config}/pkgs/phone" {};
     ttygate = final.callPackage "${luisquin-config}/pkgs/ttygate" {};

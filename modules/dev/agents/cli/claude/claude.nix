@@ -32,18 +32,6 @@
         claudeMod chat-clean ${sources.chat-clean}
       '';
 
-    xdg.configFile."ccstatusline/settings.json" = let
-      settingsJson = builtins.fromJSON (builtins.readFile ./ccstatusline-settings.json);
-    in {
-      text = builtins.toJSON (settingsJson
-        // {
-          installation = {
-            method = "pinned";
-            installedVersion = pkgs.llm-agents.ccstatusline.version;
-          };
-        });
-    };
-
     programs.claude-code = {
       enable = true;
       package = pkgs.llm-agents.claude-code;
@@ -127,7 +115,7 @@
         # luisquin wraps this in `strikedddd statusline …` (private input).
         statusLine = {
           "type" = "command";
-          "command" = lib.getExe pkgs.llm-agents.ccstatusline;
+          "command" = lib.getExe pkgs.cccstatusline;
           "padding" = 0;
           "refreshInterval" = 5;
         };
