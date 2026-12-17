@@ -13,7 +13,8 @@ transport() {
   echo "$BASHPID" > "$work/transport"
   read -r -t 5 -N 1 <> "$work/ready"
   ip link add wg0 type wireguard
-  if ! wg-quick strip "$profile" | wg setconf wg0 /dev/stdin 2>/dev/null; then
+  # NixOS zsh exports UID, which makes wg-quick think it is not root here and call sudo.
+  if ! env -u UID wg-quick strip "$profile" | wg setconf wg0 /dev/stdin 2>/dev/null; then
     echo "Invalid Studio WireGuard profile" >&2
     exit 1
   fi
