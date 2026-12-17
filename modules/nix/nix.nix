@@ -5,12 +5,15 @@
 }: let
   inherit (config.meta) user;
 in {
-  flake.modules.nixos.nix = {pkgs, ...}: {
+  flake.modules.nixos.nix = {
+    config,
+    pkgs,
+    ...
+  }: {
     services.harmonia.gc = {
       enable = true;
       automatic = true;
       dates = ["daily"];
-      deleteOlderThan = "3d";
       keepRecent = "1d";
     };
 
@@ -49,6 +52,9 @@ in {
 
       nixPath = ["nixpkgs=flake:nixpkgs"];
     };
+
+    # By count, not age, so every generation in the boot menu stays bootable.
+    systemd.services.harmonia-gc.preStart = "${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +${toString config.boot.lanzaboote.configurationLimit}";
 
     systemd.services.nix-cleanup-gcroots = {
       startAt = "weekly";
