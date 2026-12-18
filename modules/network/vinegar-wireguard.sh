@@ -64,13 +64,29 @@ hostGid=$(id -g)
 work=$(mktemp -d "$XDG_RUNTIME_DIR/vinegar.XXXXXXXX")
 export hostUid hostGid work
 export -f transport inside run_studio
+plugin=
 cleanup() {
   for pid in ${relay-} ${link-} ${child-}; do
     kill "$pid" 2>/dev/null || true
   done
+  if [[ -n $plugin && $(readlink "$plugin") == "$rojoPlugin" ]]; then
+    rm -f -- "$plugin"
+  fi
   rm -r -- "$work"
 }
 trap cleanup EXIT
+
+# Studio discovers local plugins on drive C, separate from Vinegar's redirected AppData.
+plugins="${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/prefixes/studio/drive_c/users/$(id -un)/AppData/Local/Roblox/Plugins"
+if [[ ${1-} != manage ]]; then
+  mkdir -p "$plugins"
+  shopt -s nullglob nocaseglob
+  existing=("$plugins"/*rojo*.{rbxm,rbxmx,lua,luau})
+  shopt -u nullglob nocaseglob
+  if ((${#existing[@]} == 0)) && ln -sT "$rojoPlugin" "$plugins/Rojo.rbxm"; then
+    plugin="$plugins/Rojo.rbxm"
+  fi
+fi
 
 socat UNIX-LISTEN:"$work/rojo",fork TCP4:127.0.0.1:34872 &
 relay=$!
@@ -78,6 +94,7 @@ mkfifo "$work"/{transport,ready,created,moved}
 unshare --map-root-user --net bash -euo pipefail -c 'transport "$@"' studio "$@" &
 child=$!
 read -r -t 5 netpid <> "$work/transport"
+printf '%s\n' "$netpid" > "$work/transport.pid"
 slirp4netns --disable-dns --disable-host-loopback -c --ready-fd=3 "$netpid" tap0 3>"$work/ready" &
 link=$!
 wait "$child"

@@ -7,10 +7,26 @@
     browser = pkgs.writeShellScript "studio-browser" ''
       exec /run/current-system/sw/bin/helium --user-data-dir="$XDG_RUNTIME_DIR/studio-helium" "$@"
     '';
+    rojoPlugin = pkgs.fetchurl {
+      url = "https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/Rojo.rbxm";
+      hash = "sha256-UKjYPbh96rTWX9YQDrdDlt4jI1WxronGQQNdAsSdtvQ=";
+    };
+    studioMcp = pkgs.writeShellApplication {
+      name = "studio-mcp";
+      runtimeInputs = with pkgs; [coreutils gnugrep procps util-linux];
+      text = builtins.readFile ./studio-mcp.sh;
+    };
+    agyStudio = pkgs.writeShellApplication {
+      name = "agy-studio";
+      runtimeInputs = [pkgs.coreutils];
+      runtimeEnv.studioMcp = "${studioMcp}/bin/studio-mcp";
+      text = builtins.readFile ./agy-studio.sh;
+    };
     launcher = pkgs.writeShellApplication {
       name = "vinegar";
       runtimeInputs = with pkgs; [bash coreutils gawk gnugrep gnused iproute2 slirp4netns socat util-linux wireguard-tools];
       runtimeEnv = {
+        inherit rojoPlugin;
         profile = nixosConfig.sops.secrets."wireguard/roblox.conf".path;
         studio = "${pkgs.vinegar}/bin/vinegar";
         studioBrowser = browser;
@@ -19,6 +35,7 @@
     };
   in {
     home.packages = [
+      agyStudio
       (pkgs.symlinkJoin {
         name = "vinegar-proton";
         paths = [launcher pkgs.vinegar];
