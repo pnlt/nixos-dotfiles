@@ -7,7 +7,11 @@
   }: let
     encore = inputs.encore.packages.${pkgs.stdenv.hostPlatform.system}.encore;
   in {
-    home.packages = [pkgs.codebase-memory-mcp];
+    home.packages = [pkgs.codebase-memory-mcp pkgs.llm-agents.rea];
+
+    xdg.configFile."rea/rea.json".text = builtins.toJSON {
+      GHIDRA_INSTALL_DIR = "${pkgs.ghidra}/lib/ghidra";
+    };
 
     # One shared process per server (or per workspace), multiplexed to every
     # agent session by pkgs/mcp-gateway. The gateway module also registers each
@@ -41,6 +45,13 @@
             (lib.getExe nixosConfig.programs.helium.package)
             "--isolated"
           ];
+          reapWhenIdle = true;
+        }
+        {
+          package = pkgs.llm-agents.rea;
+          args = ["mcp"];
+          # Ghidra provider needs jdk25+; the session JAVA_HOME is jdk17 for Android and beats rea.json.
+          environment.JAVA_HOME = "${pkgs.jdk25}/lib/openjdk";
           reapWhenIdle = true;
         }
         # Not ported: davinci-resolve (needs DaVinci Resolve) and

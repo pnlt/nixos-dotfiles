@@ -69,6 +69,9 @@
         (mkSkill {src = pkgs.llm-agents.herdr.src;} {
           plugins = ["herdr"];
         })
+        (mkSkill {src = {outPath = "${pkgs.llm-agents.rea}/lib/node_modules/rea-agents/skills";};} {
+          plugins = ["reverse-engineer-anything"];
+        })
         # Required: the diff-review PostToolUse hook tells claude to load it.
         (mkSkill {
             src = pkgs.fetchFromGitHub {
