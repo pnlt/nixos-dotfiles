@@ -70,6 +70,11 @@
           };
         };
 
+        keybinds = {
+          up = ["up" "ctrl+k"];
+          down = ["down" "ctrl+j"];
+        };
+
         audio = {
           spectrum_frame_rate = 60;
         };
