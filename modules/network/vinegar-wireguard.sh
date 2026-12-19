@@ -53,6 +53,13 @@ inside() {
 
 run_studio() {
   unset -f transport inside run_studio
+  if [[ ${1-} == browser ]]; then
+    shift
+    if (($# == 0)); then
+      exec "$studioBrowser" https://create.roblox.com
+    fi
+    exec "$studioBrowser" "$@"
+  fi
   socat TCP4-LISTEN:34872,bind=127.0.0.1,reuseaddr,fork UNIX-CONNECT:"$work/rojo" &
   relay=$!
   trap 'kill "$relay" 2>/dev/null || true' EXIT
@@ -78,7 +85,7 @@ trap cleanup EXIT
 
 # Studio discovers local plugins on drive C, separate from Vinegar's redirected AppData.
 plugins="${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/prefixes/studio/drive_c/users/$(id -un)/AppData/Local/Roblox/Plugins"
-if [[ ${1-} != manage ]]; then
+if [[ ${1-} != manage && ${1-} != browser ]]; then
   mkdir -p "$plugins"
   shopt -s nullglob nocaseglob
   existing=("$plugins"/*rojo*.{rbxm,rbxmx,lua,luau})
@@ -88,8 +95,10 @@ if [[ ${1-} != manage ]]; then
   fi
 fi
 
-socat UNIX-LISTEN:"$work/rojo",fork TCP4:127.0.0.1:34872 &
-relay=$!
+if [[ ${1-} != browser ]]; then
+  socat UNIX-LISTEN:"$work/rojo",fork TCP4:127.0.0.1:34872 &
+  relay=$!
+fi
 mkfifo "$work"/{transport,ready,created,moved}
 unshare --map-root-user --net bash -euo pipefail -c 'transport "$@"' studio "$@" &
 child=$!
