@@ -54,7 +54,11 @@ in {
     };
 
     # By count, not age, so every generation in the boot menu stays bootable.
-    systemd.services.harmonia-gc.preStart = "${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +${toString config.boot.lanzaboote.configurationLimit}";
+    systemd.services.harmonia-gc.preStart = ''
+      for profile in /nix/var/nix/profiles/system /home/${user.alias}/.local/state/nix/profiles/{home-manager,profile}; do
+        ${config.nix.package}/bin/nix-env --profile "$profile" --delete-generations +${toString config.boot.lanzaboote.configurationLimit}
+      done
+    '';
 
     systemd.services.nix-cleanup-gcroots = {
       startAt = "weekly";
@@ -62,7 +66,7 @@ in {
         Type = "oneshot";
         ExecStart = [
           "${pkgs.findutils}/bin/find /nix/var/nix/gcroots/auto /nix/var/nix/gcroots/per-user -type l -mtime +30 -delete"
-          "${pkgs.findutils}/bin/find /nix/var/nix/temproots -type f -mtime +10 -delete"
+          "-${pkgs.findutils}/bin/find /nix/var/nix/temproots -type f -mtime +10 -delete"
           "${pkgs.findutils}/bin/find /nix/var/nix/gcroots -xtype l -delete"
         ];
       };
