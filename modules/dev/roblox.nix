@@ -5,7 +5,7 @@
     ...
   }: let
     browser = pkgs.writeShellScript "studio-browser" ''
-      exec /run/current-system/sw/bin/helium --user-data-dir="$XDG_RUNTIME_DIR/studio-helium" "$@"
+      exec /run/current-system/sw/bin/helium --user-data-dir="''${XDG_STATE_HOME:-$HOME/.local/state}/studio-helium" "$@"
     '';
     rojoPlugin = pkgs.fetchurl {
       url = "https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/Rojo.rbxm";
