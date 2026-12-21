@@ -974,23 +974,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-rider": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795705949,
-        "narHash": "sha256-F2+6ob0ZvOpdXfw/N26/VI6pHNcUhxvmPwWI0SRdz4E=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "7de8d3249c11c224c6518875405e953b209926ef",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "7de8d3249c11c224c6518875405e953b209926ef",
-        "type": "github"
-      }
-    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1796541329,
@@ -1130,7 +1113,6 @@
         "nix-tree-rs": "nix-tree-rs",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-extra": "nixpkgs-extra",
-        "nixpkgs-rider": "nixpkgs-rider",
         "noctalia": "noctalia",
         "nyx-terminal": "nyx-terminal",
         "preservation": "preservation",
