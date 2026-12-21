@@ -1,5 +1,9 @@
 {...}: {
   flake.modules.homeManager.browser = {
+    config,
+    pkgs,
+    ...
+  }: {
     xdg.mimeApps = let
       associations = {
         "x-scheme-handler/http" = ["software.Browsers.desktop"];
@@ -12,6 +16,17 @@
 
     programs.browsers = {
       enable = true;
+
+      # Claude Desktop drops the profile from PATH, so entries with a bare
+      # Exec (zen-beta) fail to spawn from the picker without any error.
+      package = pkgs.browsers.overrideAttrs (old: {
+        preFixup =
+          (old.preFixup or "")
+          + ''
+            gappsWrapperArgs+=(--suffix PATH : "${config.home.profileDirectory}/bin")
+          '';
+      });
+
       settings = {
         profile_order = ["zen-beta#default" "helium#Default"];
         hidden_profiles = ["zen-beta#"]; # private
