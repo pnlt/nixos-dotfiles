@@ -89,6 +89,9 @@
 
         "BlockThirdPartyCookies" = true;
         "DefaultCookiesSetting" = 4;
+        "CookiesAllowedForUrls" = [
+          "https://[*.]roblox.com"
+        ];
 
         "DnsOverHttpsMode" = "secure";
         "DnsOverHttpsTemplates" = "https://cloudflare-dns.com/dns-query";
