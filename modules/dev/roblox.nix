@@ -48,6 +48,13 @@
       noDisplay = true;
       mimeType = ["x-scheme-handler/https" "x-scheme-handler/http"];
     };
+    xdg.desktopEntries.roblox-browser = {
+      name = "Roblox Browser";
+      comment = "Roblox Creator Hub through the WireGuard tunnel";
+      exec = "${launcher}/bin/vinegar browser";
+      icon = "org.vinegarhq.Vinegar.studio";
+      categories = ["Network" "WebBrowser"];
+    };
     xdg.configFile."studio/mimeapps.list".text = ''
       [Default Applications]
       x-scheme-handler/https=studio-helium.desktop
