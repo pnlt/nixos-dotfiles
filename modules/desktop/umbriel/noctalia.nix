@@ -115,7 +115,7 @@
           capsule = false;
           dead_zone.click_through = true;
 
-          start = ["launcher" "workspaces" "active_window"];
+          start = ["launcher" "workspaces" "taskbar" "active_window"];
           center = ["clock" "audio_visualizer"];
           end = ["tray" "cpu" "ram" "volume" "notifications" "control-center"];
 
@@ -135,7 +135,7 @@
             {
               id = "window";
               enabled = true;
-              members = ["active_window"];
+              members = ["taskbar" "active_window"];
               fill = "surface_container";
               border = "outline_variant";
               border_width = 1.0;
