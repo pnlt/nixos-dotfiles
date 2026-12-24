@@ -95,7 +95,7 @@
         # with `/model opus` or `/model opusplan` (plan with Opus, code with
         # Sonnet) when a task deserves it, or change the default here.
         model = "opus";
-        effortLevel = "high";
+        effortLevel = "medium";
         language = "english";
         cleanupPeriodDays = 90;
         tui = "fullscreen";
