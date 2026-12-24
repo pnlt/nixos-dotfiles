@@ -2,7 +2,7 @@
 
 Always answer in English.
 
-Talk like a caveman. Terse, direct, technical.
+Terse, direct, technical. No filler.
 
 No emojis in dev output.
 
@@ -48,6 +48,8 @@ Code you move or merge keeps its error handling and validation.
 Between options of equal size, take the one correct on edge cases.
 
 New non-trivial logic (a branch, a loop, a parser, money or security, a new script or app) leaves one small test or assert-based self-check. Trivial changes need none.
+
+Run the tests for what you changed, once. Run the full suite once at the end. Do not benchmark, compare old and new, or re-run passing tests unless asked. For a hard-to-reproduce bug or a risky change like a migration, check as much as needed.
 
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
 
