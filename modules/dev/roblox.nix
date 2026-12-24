@@ -24,7 +24,9 @@
     };
     launcher = pkgs.writeShellApplication {
       name = "vinegar";
-      runtimeInputs = with pkgs; [bash coreutils gawk gnugrep gnused iproute2 slirp4netns socat util-linux wireguard-tools];
+      runtimeInputs =
+        [nixosConfig.systemd.package]
+        ++ (with pkgs; [bash coreutils gawk gnugrep gnused iproute2 slirp4netns socat util-linux wireguard-tools]);
       runtimeEnv = {
         inherit rojoPlugin;
         profile = nixosConfig.sops.secrets."wireguard/roblox.conf".path;

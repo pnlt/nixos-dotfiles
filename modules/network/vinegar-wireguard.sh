@@ -68,23 +68,80 @@ run_studio() {
 
 hostUid=$(id -u)
 hostGid=$(id -g)
+prefix="${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/prefixes/studio"
+
+wineserver_pid() {
+  [[ -d $prefix ]] || return 0
+  local dev ino lock maj min lino key pid comm
+  read -r dev ino < <(stat -L -c '%d %i' "$prefix" 2>/dev/null) || return 0
+  lock="/tmp/.wine-$hostUid/server-$(printf '%x-%x' "$dev" "$ino")/lock"
+  [[ -e $lock ]] || return 0
+  read -r maj min lino < <(stat -L -c '%Hd %Ld %i' "$lock" 2>/dev/null) || return 0
+  key=$(printf '%02x:%02x:%s' "$maj" "$min" "$lino")
+  pid=$(awk -v key="$key" '$2 == "POSIX" && $4 == "WRITE" && $6 == key { print $5; exit }' /proc/locks)
+  if [[ -n $pid ]] && read -r comm 2>/dev/null < "/proc/$pid/comm" && [[ $comm == wineserver ]]; then
+    printf '%s\n' "$pid"
+  fi
+}
+
+stop_wineserver() {
+  local pid i
+  pid=$(wineserver_pid)
+  [[ -n $pid ]] || return 0
+  kill -INT "$pid" 2>/dev/null || return 0
+  for ((i = 0; i < 50; i++)); do
+    kill -0 "$pid" 2>/dev/null || return 0
+    sleep 0.1
+  done
+  kill -TERM "$pid" 2>/dev/null || true
+  for ((i = 0; i < 20; i++)); do
+    kill -0 "$pid" 2>/dev/null || return 0
+    sleep 0.1
+  done
+  kill -KILL "$pid" 2>/dev/null || true
+  for ((i = 0; i < 10; i++)); do
+    kill -0 "$pid" 2>/dev/null || return 0
+    sleep 0.1
+  done
+}
+
+locked=0
+if [[ ${1-} != browser ]]; then
+  exec 9>"$XDG_RUNTIME_DIR/vinegar.lock"
+  while ! flock -n 9; do
+    if [[ $(busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s org.vinegarhq.Vinegar 2>/dev/null || true) == 'b true' ]]; then
+      exec 9>&-
+      exec "$studio" "$@"
+    fi
+    sleep 0.1
+  done
+  locked=1
+  stop_wineserver
+fi
+
 work=$(mktemp -d "$XDG_RUNTIME_DIR/vinegar.XXXXXXXX")
 export hostUid hostGid work
 export -f transport inside run_studio
 plugin=
 cleanup() {
+  trap - EXIT INT TERM
+  if ((locked)); then
+    stop_wineserver
+  fi
   for pid in ${relay-} ${link-} ${child-}; do
     kill "$pid" 2>/dev/null || true
   done
-  if [[ -n $plugin && $(readlink "$plugin") == "$rojoPlugin" ]]; then
+  if [[ -n $plugin && $(readlink "$plugin" 2>/dev/null || true) == "$rojoPlugin" ]]; then
     rm -f -- "$plugin"
   fi
-  rm -r -- "$work"
+  rm -rf -- "$work"
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Studio discovers local plugins on drive C, separate from Vinegar's redirected AppData.
-plugins="${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/prefixes/studio/drive_c/users/$(id -un)/AppData/Local/Roblox/Plugins"
+plugins="$prefix/drive_c/users/$(id -un)/AppData/Local/Roblox/Plugins"
 if [[ ${1-} != manage && ${1-} != browser ]]; then
   mkdir -p "$plugins"
   shopt -s nullglob nocaseglob
@@ -96,14 +153,14 @@ if [[ ${1-} != manage && ${1-} != browser ]]; then
 fi
 
 if [[ ${1-} != browser ]]; then
-  socat UNIX-LISTEN:"$work/rojo",fork TCP4:127.0.0.1:34872 &
+  socat UNIX-LISTEN:"$work/rojo",fork TCP4:127.0.0.1:34872 9>&- &
   relay=$!
 fi
 mkfifo "$work"/{transport,ready,created,moved}
-unshare --map-root-user --net bash -euo pipefail -c 'transport "$@"' studio "$@" &
+unshare --map-root-user --net bash -euo pipefail -c 'transport "$@"' studio "$@" 9>&- &
 child=$!
 read -r -t 5 netpid <> "$work/transport"
 printf '%s\n' "$netpid" > "$work/transport.pid"
-slirp4netns --disable-dns --disable-host-loopback -c --ready-fd=3 "$netpid" tap0 3>"$work/ready" &
+slirp4netns --disable-dns --disable-host-loopback -c --ready-fd=3 "$netpid" tap0 3>"$work/ready" 9>&- &
 link=$!
 wait "$child"
