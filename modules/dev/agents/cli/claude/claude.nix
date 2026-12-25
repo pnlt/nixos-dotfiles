@@ -100,7 +100,7 @@
         cleanupPeriodDays = 90;
         tui = "fullscreen";
         showThinkingSummaries = true;
-        autoCompactWindow = 200000;
+        autoCompactWindow = 400000;
         voice = {
           enabled = true;
           mode = "hold";
