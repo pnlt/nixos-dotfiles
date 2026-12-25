@@ -20,8 +20,8 @@
   "claude-blindfold": {
     "owner": "luisnquin",
     "repo": "claude-blindfold",
-    "rev": "6658c23b4385bd37ecf47266e08653135f61bd3b",
-    "hash": "sha256-AOKPwxtJTUuHOWsSHlzdI3Fq2SgX8I7TgP+gRnziDrs="
+    "rev": "c87fea629f393e47509ef091c086c3294a78990a",
+    "hash": "sha256-tkhB+8OX/27R6WTrcnDK8kwmBTVLOBX6IBXxYv47ne8="
   },
   "better-claude": {
     "owner": "midudev",
