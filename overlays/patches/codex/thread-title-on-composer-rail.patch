@@ -1,8 +1,8 @@
 diff --git a/tui/src/bottom_pane/chat_composer.rs b/tui/src/bottom_pane/chat_composer.rs
-index 593e138..a0124ab 100644
+index d87ff9a..263aea5 100644
 --- a/tui/src/bottom_pane/chat_composer.rs
 +++ b/tui/src/bottom_pane/chat_composer.rs
-@@ -509,6 +509,8 @@ use std::time::Instant;
+@@ -506,6 +506,8 @@ use std::time::Instant;
  pub(crate) use vim_register::KillBufferSnapshot;
  
  use ratatui::style::Color;
@@ -11,7 +11,7 @@ index 593e138..a0124ab 100644
  
  /// If the pasted content exceeds this number of characters, replace it with a
  /// placeholder in the UI.
-@@ -777,7 +779,15 @@ pub(crate) struct ComposerDraftSnapshot {
+@@ -772,7 +774,15 @@ pub(crate) struct ComposerDraftSnapshot {
      pub(crate) sparkle_draft: sparkle::SparkleDraft,
  }
  
@@ -28,7 +28,7 @@ index 593e138..a0124ab 100644
      if area.width == 0 || area.height == 0 {
          return;
      }
-@@ -790,6 +800,66 @@ fn render_custom_input_bar(area: Rect, buf: &mut Buffer) {
+@@ -785,6 +795,66 @@ fn render_custom_input_bar(area: Rect, buf: &mut Buffer) {
          let bottom_y = area.y.saturating_add(area.height.saturating_sub(1));
          buf.set_string(area.x, bottom_y, &rail, rail_style);
      }
@@ -95,7 +95,7 @@ index 593e138..a0124ab 100644
  }
  
  impl ChatComposer {
-@@ -848,6 +918,7 @@ impl ChatComposer {
+@@ -833,6 +903,7 @@ impl ChatComposer {
                  status_line_area: std::cell::Cell::default(),
                  status_line_enabled: false,
                  side_conversation_context_label: None,
@@ -103,7 +103,7 @@ index 593e138..a0124ab 100644
                  active_agent_label: None,
                  external_editor_key: default_keymap
                      .primary_hint(KeymapContext::Global, "open_external_editor"),
-@@ -4594,6 +4665,14 @@ impl ChatComposer {
+@@ -4595,6 +4666,14 @@ impl ChatComposer {
          }
      }
  
@@ -118,10 +118,10 @@ index 593e138..a0124ab 100644
      /// Replaces the contextual footer label for the currently viewed agent.
      ///
      /// Returning `false` means the value was unchanged, so callers can skip redraw work. This
-@@ -4963,7 +5042,11 @@ impl ChatComposer {
+@@ -4878,7 +4957,11 @@ impl ChatComposer {
              selection.register(footer_rect.intersection(buf.area), changed);
          }
-         let style = user_message_style();
+         let style = draft_prompt_style();
 -        render_custom_input_bar(composer_rect, buf);
 +        render_custom_input_bar(
 +            composer_rect,
@@ -132,10 +132,10 @@ index 593e138..a0124ab 100644
              previews.render(
                  thumbnails,
 diff --git a/tui/src/bottom_pane/chat_composer/footer_state.rs b/tui/src/bottom_pane/chat_composer/footer_state.rs
-index 3867275..287c818 100644
+index 8969a87..0fa2015 100644
 --- a/tui/src/bottom_pane/chat_composer/footer_state.rs
 +++ b/tui/src/bottom_pane/chat_composer/footer_state.rs
-@@ -415,6 +415,7 @@ pub(super) struct FooterState {
+@@ -446,6 +446,7 @@ pub(super) struct FooterState {
      pub(super) status_line_area: std::cell::Cell<Rect>,
      pub(super) status_line_enabled: bool,
      pub(super) side_conversation_context_label: Option<String>,
@@ -144,10 +144,10 @@ index 3867275..287c818 100644
      pub(super) external_editor_key: Option<ShortcutHint>,
      pub(super) show_transcript_key: Option<ShortcutHint>,
 diff --git a/tui/src/bottom_pane/mod.rs b/tui/src/bottom_pane/mod.rs
-index 33698b6..d5e9363 100644
+index d54e4b2..3191405 100644
 --- a/tui/src/bottom_pane/mod.rs
 +++ b/tui/src/bottom_pane/mod.rs
-@@ -2885,6 +2885,12 @@ impl BottomPane {
+@@ -2963,6 +2963,12 @@ impl BottomPane {
              self.request_redraw();
          }
      }
@@ -161,7 +161,7 @@ index 33698b6..d5e9363 100644
  
  struct ChatComposerPresentation<'a> {
 diff --git a/tui/src/chatwidget/status_surfaces.rs b/tui/src/chatwidget/status_surfaces.rs
-index ab945ac..76f81ee 100644
+index 852551f..7cde605 100644
 --- a/tui/src/chatwidget/status_surfaces.rs
 +++ b/tui/src/chatwidget/status_surfaces.rs
 @@ -328,10 +328,25 @@ impl ChatWidget {

@@ -1,8 +1,8 @@
 diff --git a/tui/src/bottom_pane/chat_composer.rs b/tui/src/bottom_pane/chat_composer.rs
-index ca166c3..593e138 100644
+index be20084..d87ff9a 100644
 --- a/tui/src/bottom_pane/chat_composer.rs
 +++ b/tui/src/bottom_pane/chat_composer.rs
-@@ -364,7 +364,6 @@ use ratatui::style::Stylize;
+@@ -363,7 +363,6 @@ use ratatui::style::Stylize;
  use ratatui::text::Line;
  use ratatui::text::Span;
  use ratatui::widgets::Block;
@@ -10,7 +10,7 @@ index ca166c3..593e138 100644
  use ratatui::widgets::Paragraph;
  use ratatui::widgets::StatefulWidgetRef;
  use ratatui::widgets::Widget;
-@@ -778,6 +777,21 @@ pub(crate) struct ComposerDraftSnapshot {
+@@ -773,6 +772,21 @@ pub(crate) struct ComposerDraftSnapshot {
      pub(crate) sparkle_draft: sparkle::SparkleDraft,
  }
  
@@ -30,12 +30,12 @@ index ca166c3..593e138 100644
 +}
 +
  impl ChatComposer {
-     fn slash_input(&self) -> SlashInput<'_> {
-         SlashInput::new(
-@@ -4949,17 +4963,7 @@ impl ChatComposer {
+     /// Construct a composer with explicit feature gating.
+     ///
+@@ -4864,17 +4878,7 @@ impl ChatComposer {
              selection.register(footer_rect.intersection(buf.area), changed);
          }
-         let style = user_message_style();
+         let style = draft_prompt_style();
 -        let mut block = Block::default().style(style);
 -        // Mark the padding without guessing a fill that could hide the terminal's cursor.
 -        if style.bg.is_none() && !textarea_rect.is_empty() {
@@ -51,7 +51,7 @@ index ca166c3..593e138 100644
          if let Some(previews) = options.image_previews {
              previews.render(
                  thumbnails,
-@@ -5001,10 +5005,10 @@ impl ChatComposer {
+@@ -4916,10 +4920,10 @@ impl ChatComposer {
                          .unwrap_or(1.0);
                      tier.prompt(charge)
                  } else {
@@ -65,18 +65,18 @@ index ca166c3..593e138 100644
              buf.set_span(
                  textarea_rect.x - LIVE_PREFIX_COLS,
 diff --git a/tui/src/history_cell/messages.rs b/tui/src/history_cell/messages.rs
-index 136443d..3a993b7 100644
+index db0af19..1f84642 100644
 --- a/tui/src/history_cell/messages.rs
 +++ b/tui/src/history_cell/messages.rs
-@@ -5,7 +5,6 @@ use super::markdown_render_cache::MarkdownRenderCache;
- use super::*;
+@@ -6,7 +6,6 @@ use super::*;
  use crate::async_question_reply::AsyncQuestionReply;
+ use crate::style::ReplyColors;
  use crate::style::accent_color_on;
 -use crate::style::history_prompt_style;
+ use crate::terminal_hyperlinks::LogicalLineSource;
  use crate::terminal_hyperlinks::annotate_web_urls;
  use crate::terminal_hyperlinks::lines_with_sources_eq;
- use crate::terminal_hyperlinks::remap_source_wrapped_line;
-@@ -242,6 +241,10 @@ impl UserHistoryCell {
+@@ -181,6 +180,10 @@ impl UserHistoryCell {
      }
  }
  
@@ -87,7 +87,7 @@ index 136443d..3a993b7 100644
  impl HistoryCell for UserHistoryCell {
      fn display_lines(&self, width: u16) -> Vec<Line<'static>> {
          visible_lines(self.display_hyperlink_lines(width))
-@@ -280,8 +283,8 @@ impl HistoryCell for UserHistoryCell {
+@@ -219,8 +222,8 @@ impl HistoryCell for UserHistoryCell {
              )
              .max(/*other*/ 1);
  
@@ -98,7 +98,7 @@ index 136443d..3a993b7 100644
  
          let wrapped_images = plain_hyperlink_lines(adaptive_wrap_lines(
              self.image_labels_not_in_message()
-@@ -298,9 +301,9 @@ impl HistoryCell for UserHistoryCell {
+@@ -237,9 +240,9 @@ impl HistoryCell for UserHistoryCell {
                  )
              } else {
                  let marker = if self.is_spoken() {
@@ -110,7 +110,7 @@ index 136443d..3a993b7 100644
                  };
                  let markdown = if self.uses_markdown() {
                      crate::markdown::render_markdown_for_viewport(message, wrap_width)
-@@ -328,7 +331,7 @@ impl HistoryCell for UserHistoryCell {
+@@ -267,7 +270,7 @@ impl HistoryCell for UserHistoryCell {
          if wrapped_images.is_empty() && wrapped_message.is_empty() {
              return Vec::new();
          }
@@ -119,7 +119,7 @@ index 136443d..3a993b7 100644
          if !wrapped_images.is_empty() {
              lines.extend(prefix_hyperlink_lines(
                  wrapped_images,
-@@ -340,7 +343,7 @@ impl HistoryCell for UserHistoryCell {
+@@ -279,7 +282,7 @@ impl HistoryCell for UserHistoryCell {
              }
          }
          lines.extend(wrapped_message);

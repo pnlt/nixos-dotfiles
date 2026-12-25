@@ -1,8 +1,7 @@
 diff --git a/tui/src/config_update.rs b/tui/src/config_update.rs
-index a876a13..d69e940 100644
 --- a/tui/src/config_update.rs
 +++ b/tui/src/config_update.rs
-@@ -75,6 +75,7 @@ pub(crate) fn format_config_error(err: &impl Display) -> String {
+@@ -74,6 +74,7 @@
      format!("{err:#}")
  }
  
@@ -10,7 +9,7 @@ index a876a13..d69e940 100644
  fn trusted_project_edit(project_path: &Path) -> ConfigEdit {
      let project_key = project_trust_key(project_path)
          .replace('\\', "\\\\")
-@@ -172,6 +173,7 @@ pub(crate) async fn write_config_batch(
+@@ -171,6 +172,7 @@
          .wrap_err("config/batchWrite failed in TUI")
  }
  
@@ -19,7 +18,6 @@ index a876a13..d69e940 100644
      request_handle: AppServerRequestHandle,
      project_path: &Path,
 diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboarding_screen.rs
-index e240294..6583d79 100644
 --- a/tui/src/onboarding/onboarding_screen.rs
 +++ b/tui/src/onboarding/onboarding_screen.rs
 @@ -12,10 +12,7 @@
@@ -33,7 +31,7 @@ index e240294..6583d79 100644
  use codex_app_server_protocol::ServerNotification;
  use codex_exec_server::LOCAL_FS;
  use codex_git_utils::resolve_root_git_project_for_trust;
-@@ -37,9 +34,6 @@ use crate::app_server_session::AppServerSession;
+@@ -36,9 +33,6 @@
  use crate::clipboard_copy::CopyFormat;
  use crate::clipboard_copy::CopyStatus;
  use crate::config_update::RemoteProjectTrust;
@@ -43,7 +41,7 @@ index e240294..6583d79 100644
  use crate::empty_state_animation::Presentation;
  use crate::key_hint::KeyBindingListExt;
  use crate::legacy_core::config::Config;
-@@ -58,11 +52,9 @@ use crate::tui::MouseCapture;
+@@ -54,11 +48,9 @@
  use crate::tui::Tui;
  use crate::tui::TuiEvent;
  use color_eyre::eyre::Result;
@@ -55,7 +53,7 @@ index e240294..6583d79 100644
  
  #[path = "directory_trust.rs"]
  mod directory_trust;
-@@ -100,6 +92,7 @@ pub(crate) trait StepStateProvider {
+@@ -90,6 +82,7 @@
  pub(crate) struct OnboardingScreen {
      request_frame: FrameRequester,
      steps: Vec<Step>,
@@ -63,7 +61,7 @@ index e240294..6583d79 100644
      remote_trust_key: Option<String>,
      is_done: bool,
      should_exit: bool,
-@@ -976,7 +969,7 @@ fn discard_pending_input_on_trust_step_transition(
+@@ -766,7 +759,7 @@
  
  async fn persist_selected_trust(
      onboarding_screen: &mut OnboardingScreen,
@@ -72,7 +70,7 @@ index e240294..6583d79 100644
  ) -> bool {
      let Some((trust_step_index, trust_target)) = onboarding_screen
          .steps
-@@ -995,56 +988,14 @@ async fn persist_selected_trust(
+@@ -785,56 +778,14 @@
          return false;
      };
  
@@ -136,7 +134,7 @@ index e240294..6583d79 100644
  }
  
  #[cfg(test)]
-@@ -1221,7 +1172,7 @@ mod tests {
+@@ -1003,7 +954,7 @@
      }
  
      #[tokio::test]
@@ -145,7 +143,7 @@ index e240294..6583d79 100644
          let mut onboarding_screen = OnboardingScreen {
              request_frame: FrameRequester::test_dummy(),
              steps: vec![Step::TrustDirectory(TrustDirectoryWidget {
-@@ -1244,17 +1195,12 @@ mod tests {
+@@ -1026,17 +977,12 @@
          let persisted =
              persist_selected_trust(&mut onboarding_screen, /*request_handle*/ None).await;
  

@@ -1,8 +1,7 @@
 diff --git a/tui/src/chatwidget/status_surfaces.rs b/tui/src/chatwidget/status_surfaces.rs
-index 635ed4f..ab945ac 100644
 --- a/tui/src/chatwidget/status_surfaces.rs
 +++ b/tui/src/chatwidget/status_surfaces.rs
-@@ -1095,7 +1095,15 @@ impl ChatWidget {
+@@ -1110,7 +1110,15 @@
      }
  
      fn reasoning_display_name(&self) -> String {
@@ -20,10 +19,9 @@ index 635ed4f..ab945ac 100644
      }
  
 diff --git a/tui/src/chatwidget/tests/status_and_layout.rs b/tui/src/chatwidget/tests/status_and_layout.rs
-index 1011692..3140f9f 100644
 --- a/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/tui/src/chatwidget/tests/status_and_layout.rs
-@@ -57,6 +57,16 @@ fn take_workspace_headline_request_id(
+@@ -57,6 +57,16 @@
      }
  }
  
