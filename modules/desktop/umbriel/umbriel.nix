@@ -328,6 +328,13 @@
               opacity = 0.9;
             }
             {
+              match = {
+                app_id = "^zen-beta$";
+                title = "^Little Zen$";
+              };
+              default_floating = true;
+            }
+            {
               match.title = "^(Picture in picture|Picture-in-Picture)$";
               default_floating = true;
               default_pinned = true;
