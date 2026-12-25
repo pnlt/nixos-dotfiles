@@ -45,6 +45,7 @@
             (lib.getExe nixosConfig.programs.helium.package)
             "--isolated"
           ];
+          idleSeconds = 3600;
           reapWhenIdle = true;
         }
         {
