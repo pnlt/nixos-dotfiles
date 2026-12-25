@@ -43,27 +43,51 @@
         (mkSkill {src = ./skills;} {
           plugins = ["nix-patch" "nix-triage" "squad" "dev-flow" "flake-upgrade"];
         })
-        (anthropics.skills {
-          prefix = "anthropics-";
-          plugins = ["frontend-design"];
-        })
         (daffy0208.ai-dev-standards {
           plugins = [
             "mobile-developer"
           ];
         })
+        (vercel-labs.skills {
+          plugins = ["find-skills"];
+        })
+        # improve-codebase-architecture calls the other two and grilling.
         (mkSkill {
             src = pkgs.fetchFromGitHub {
-              owner = "cursor";
-              repo = "plugins";
-              rev = "8ecfb19f844b67a4bc7af7f66c366d57bc7b6d2b";
-              hash = "sha256-/ubdPfVeNY1RxHIzH/+n3M15SFQZvyt0uR8md3bXNxA=";
-              rootDir = "pstack/skills";
+              owner = "mattpocock";
+              repo = "skills";
+              rev = "5863806dd4e15c63174bee4e7515a4256792ecfa";
+              hash = "sha256-nxTjN6ePfumLCJ77zw4kdMwPeOHU2TztFZPOiMr3zGw=";
+              rootDir = "skills/engineering";
             };
           } {
             plugins = [
-              "unslop"
+              "improve-codebase-architecture"
+              "codebase-design"
+              "domain-modeling"
             ];
+          })
+        (mkSkill {
+            src = pkgs.fetchFromGitHub {
+              owner = "mattpocock";
+              repo = "skills";
+              rev = "5863806dd4e15c63174bee4e7515a4256792ecfa";
+              hash = "sha256-8xDSNA3dk6AyfiKg8XAwmb9uQMqaCI4m8ERi4TBVQ28=";
+              rootDir = "skills/productivity";
+            };
+          } {
+            plugins = ["grilling"];
+          })
+        (mkSkill {
+            src = pkgs.fetchFromGitHub {
+              owner = "caldoai";
+              repo = "skills";
+              rev = "d5b68dace378219890d821adb3685538e2c69b04";
+              hash = "sha256-rLNHCZ3Dhwo2lNQcXNsRU6GTsuUgq7bbWhiaNUFzmRc=";
+              rootDir = "skills";
+            };
+          } {
+            plugins = ["untangle-codebase"];
           })
         # Teaches the agent herdr's CLI (panes, tabs, waiting on other agents).
         (mkSkill {src = pkgs.llm-agents.herdr.src;} {
@@ -87,8 +111,8 @@
             src = pkgs.fetchFromGitHub {
               owner = "0xc000022070";
               repo = "skills";
-              rev = "bbf2bc9443d4d0d57af12d32f6fb1e65d8acfd81";
-              sha256 = "sha256-axKPOYeYURtDXGsunuAwN6qDBwR7/3VKaoU+aTBrqcg=";
+              rev = "69e061596953498ce2fa92d6e2807e4a26190ab6";
+              sha256 = "sha256-m7a9HmIdwBPNcCYCBGYbRA5iMwTZKw4kxnP9iKlXjR4=";
             };
           } {
             plugins = [
@@ -107,24 +131,6 @@
             };
           } {
             plugins = ["taste-skill"];
-          })
-        (mkSkill {
-            src = pkgs.applyPatches {
-              name = "ui-ux-pro-max-skill";
-              src = pkgs.fetchFromGitHub {
-                owner = "nextlevelbuilder";
-                repo = "ui-ux-pro-max-skill";
-                rev = "6ae86f61f520d6ca229d2f40e070410638c908c5";
-                hash = "sha256-e/FyuIeBDFUnw9ofEyAPJZm0dV7eOhjmCya627TXKDk=";
-                rootDir = ".claude/skills";
-              };
-              postPatch = ''
-                substituteInPlace ui-ux-pro-max/SKILL.md \
-                  --replace-fail '"''${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/' "\"$out/ui-ux-pro-max/"
-              '';
-            };
-          } {
-            plugins = ["ui-ux-pro-max"];
           })
       ];
     };
