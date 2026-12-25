@@ -353,6 +353,58 @@ fn idle_traffic_reaps_the_connection_and_use_respawns_it() {
     );
 }
 
+#[test]
+fn a_reaped_backend_finishes_its_cleanup_even_when_respawned() {
+    let gateway = Gateway::start_with(
+        "2025-06-18",
+        json!({"reap_when_idle": true, "idle_seconds": 1}),
+    );
+
+    let mut client = gateway.client();
+    client.initialize("2025-06-18");
+    gateway.wait_for_log("upstream_reaped");
+    client.request(call("echo", "again", json!(1)));
+    assert_eq!(gateway.spawn_count(), 2);
+
+    let closed = gateway.directory.join("spawns.log.closed");
+    let deadline = Instant::now() + READ_TIMEOUT;
+    while !closed.exists() {
+        assert!(
+            Instant::now() < deadline,
+            "the reaped backend was killed before it could clean up"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+#[test]
+fn a_disabled_tool_is_neither_listed_nor_callable() {
+    let gateway = Gateway::start_with("2025-06-18", json!({"disabled_tools": ["echo"]}));
+
+    let mut client = gateway.client();
+    client.initialize("2025-06-18");
+
+    let tools = client.request(json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}));
+    assert!(
+        !tools["result"]["tools"]
+            .as_array()
+            .expect("a tool list")
+            .iter()
+            .any(|tool| tool["name"] == "echo"),
+        "a disabled tool must not be listed: {tools}"
+    );
+
+    let refused = client.request(call("echo", "no", json!(2)));
+    assert_eq!(refused["id"], json!(2));
+    assert_eq!(refused["error"]["code"], json!(-32602), "{refused}");
+
+    let other = client.request(call("link", "", json!(3)));
+    assert_eq!(
+        other["result"]["content"][0]["type"],
+        json!("resource_link")
+    );
+}
+
 fn call(tool: &str, marker: &str, id: Value) -> Value {
     json!({
         "jsonrpc": "2.0",

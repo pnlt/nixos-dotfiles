@@ -109,7 +109,7 @@
 
       ".gemini/config/mcp_config.json".source = json.generate "agy-mcp" {
         mcpServers = lib.mapAttrs (_: server:
-          builtins.removeAttrs server ["type" "disabled_tools" "startup_timeout_sec"])
+          builtins.removeAttrs server ["type" "startup_timeout_sec"])
         mcpServers;
       };
 

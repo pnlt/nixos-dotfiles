@@ -34,7 +34,7 @@
 
         analytics.enabled = false;
         feedback.enabled = false;
-        mcp_servers = kit.mkMcpServers {snakeCase = true;};
+        mcp_servers = kit.mkMcpServers {addType = false;};
 
         agents = {
           job_max_runtime_seconds = 3600;
