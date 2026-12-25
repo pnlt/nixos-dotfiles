@@ -1,5 +1,6 @@
 pkgs:
 {
+  agent-picker = pkgs.callPackage ./agent-picker {};
   heft = pkgs.callPackage ./heft {};
   herdr-autoname = pkgs.callPackage ./herdr-autoname {};
   herdr-recall = pkgs.callPackage ./herdr-recall {};

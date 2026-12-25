@@ -1,6 +1,6 @@
 {...}: {
   flake.modules.homeManager.agents = {pkgs, ...}: {
-    home.packages = [pkgs.winnow];
+    home.packages = [pkgs.agent-picker pkgs.winnow];
 
     programs.zsh.initContent = builtins.readFile (builtins.path {
       name = "agents-shrc";
