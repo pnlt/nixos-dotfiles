@@ -70,7 +70,7 @@ Flake-based NixOS and Home Manager configuration for `nyx`.
 | ---------------- | -------------------------------------------------------- |
 | `heft`           | Disk usage analysis: where the space went, what changed  |
 | `herdr-autoname` | Automatic tab names for herdr                            |
-| `herdr-recall`   | Restores what each herdr pane was running after restart  |
+| `herdr-freezer`  | Freezes, thaws and restores agents in herdr panes        |
 | `mcp-gateway`    | Shared MCP server process gateway                        |
 | `redact-secrets` | Runs a command with secrets masked in its output         |
 
