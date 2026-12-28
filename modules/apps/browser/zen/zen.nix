@@ -129,6 +129,8 @@
           ];
         };
 
+        boosts = import ./_boosts-config.nix;
+
         spaceRouting.defaultExternalRoute = "little-window";
 
         pinsForce = true;
