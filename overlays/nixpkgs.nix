@@ -107,6 +107,10 @@
     llm-agents = prev.llm-agents // {inherit codex freebuff;};
   })
   (_final: prev: {
+    # Drop with nixpkgs#607165.
+    ranger = prev.ranger.overridePythonAttrs {pname = "ranger-fm";};
+  })
+  (_final: prev: {
     mako = prev.mako.overrideAttrs (old: {
       patches =
         (old.patches or [])
@@ -135,7 +139,6 @@
         (old.patches or [])
         ++ [
           ./patches/browsers/zen-linux-app.patch
-          ./patches/browsers/larger-picker-window.patch
           ./patches/browsers/fix-url-argument-injection.patch
         ];
       postFixup =
