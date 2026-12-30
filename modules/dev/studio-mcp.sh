@@ -2,7 +2,7 @@ uid=$(id -u)
 prefix="${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/prefixes/studio"
 mapfile -t studios < <(pgrep -u "$uid" -if '^/[^[:space:]]*/RobloxStudioBeta\.exe([[:space:]]|$)')
 if ((${#studios[@]} != 1)); then
-  echo "Open exactly one Studio instance with vinegar before running agy-studio." >&2
+  echo "Open exactly one Studio instance with vinegar before connecting an agent." >&2
   exit 1
 fi
 proc=/proc/${studios[0]}

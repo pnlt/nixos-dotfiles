@@ -22,6 +22,16 @@
       runtimeEnv.studioMcp = "${studioMcp}/bin/studio-mcp";
       text = builtins.readFile ./agy-studio.sh;
     };
+    studioMcpConfig = pkgs.writeText "studio-mcp.json" (builtins.toJSON {
+      mcpServers.roblox-studio.command = "${studioMcp}/bin/studio-mcp";
+    });
+    claudeStudio = pkgs.writeShellApplication {
+      name = "claude-studio";
+      text = ''
+        ${studioMcp}/bin/studio-mcp --check
+        exec claude --mcp-config=${studioMcpConfig} "$@"
+      '';
+    };
     launcher = pkgs.writeShellApplication {
       name = "vinegar";
       runtimeInputs =
@@ -38,6 +48,7 @@
   in {
     home.packages = [
       agyStudio
+      claudeStudio
       (pkgs.symlinkJoin {
         name = "vinegar-proton";
         paths = [launcher pkgs.vinegar];
