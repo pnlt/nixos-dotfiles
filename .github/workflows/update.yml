@@ -7,6 +7,7 @@ on:
 
 permissions:
   actions: write
+  checks: read
   contents: write
   pull-requests: write
 
@@ -36,9 +37,21 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(flake): update inputs" flake.lock
           git push --force origin "HEAD:$BRANCH"
-          gh pr create --head "$BRANCH" --title "chore(flake): update inputs" \
-            --body "Merge once CI and Cache are green; nyx then downloads the builds."
 
           # Pushes and PRs made with GITHUB_TOKEN start no workflows; dispatches do.
-          gh workflow run ci.yml --ref "$BRANCH"
-          gh workflow run cache.yml --ref "$BRANCH"
+          ci=$(gh workflow run ci.yml --ref "$BRANCH")
+          cache=$(gh workflow run cache.yml --ref "$BRANCH")
+
+          gh pr create --head "$BRANCH" --title "chore(flake): update inputs" --body "- CI: $ci
+          - Cache: $cache
+
+          Merges itself once both are green. Convert to draft to hold it."
+
+          gh run watch "${ci##*/}" --exit-status --interval 60 > /dev/null
+          gh run watch "${cache##*/}" --exit-status --interval 60 > /dev/null
+
+          if [ "$(gh pr view "$BRANCH" --json state,isDraft --jq '.state == "OPEN" and (.isDraft | not)')" = true ]; then
+            gh pr merge "$BRANCH" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)"
+            gh workflow run ci.yml --ref main
+            gh workflow run cache.yml --ref main
+          fi
