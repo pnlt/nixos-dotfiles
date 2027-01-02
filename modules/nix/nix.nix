@@ -84,7 +84,8 @@ in {
         deadnix
         statix
         nurl
-        nil # lsp
+        nib # linter and lsp
+        nil # lsp, used by nvim
         nvd # package diff
         nix-update
         nix-fast-build

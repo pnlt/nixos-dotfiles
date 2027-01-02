@@ -1,9 +1,12 @@
-{...}: {
+{inputs, ...}: {
   flake.modules.homeManager.editors = {pkgs, ...}: let
     biomeFormat = {
       formatter.language_server.name = "biome";
     };
   in {
+    # Not in the Zed registry.
+    xdg.dataFile."zed/extensions/installed/nib".source = inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.zed-extension;
+
     programs.zed-editor = {
       enable = true;
 
@@ -61,7 +64,7 @@
         gopls
         lua-language-server
         neocmakelsp
-        nil
+        nib
         nodejs
         package-version-server
         rust-analyzer
@@ -110,8 +113,8 @@
 
         languages = {
           Nix = {
-            language_servers = ["nil" "!nixd"];
-            formatter.language_server.name = "nil";
+            language_servers = ["nib" "!nil" "!nixd"];
+            formatter.language_server.name = "nib";
           };
           JavaScript = biomeFormat;
           TypeScript = biomeFormat;
@@ -122,7 +125,7 @@
         };
 
         lsp = {
-          nil.settings.formatting.command = ["alejandra"];
+          nib.settings.configuration.format.command = "alejandra";
           biome.settings.require_config_file = true;
           rust-analyzer.initialization_options.check.command = "clippy";
         };

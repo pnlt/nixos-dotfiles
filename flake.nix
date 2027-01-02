@@ -109,6 +109,10 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nib = {
+      url = "github:manic-systems/nib";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-diff-rs = {
       url = "github:Mic92/nix-diff-rs";
       inputs = {

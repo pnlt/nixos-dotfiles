@@ -37,6 +37,11 @@
       package = pkgs.llm-agents.claude-code;
       enableMcpIntegration = true;
       mcpServers = kit.mkMcpServers {};
+      lspServers.nib = {
+        command = lib.getExe pkgs.nib;
+        args = ["lsp"];
+        extensionToLanguage.".nix" = "nix";
+      };
 
       hooks = {
         "rtk-rewrite.sh" = let
