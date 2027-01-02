@@ -27,7 +27,7 @@ in {
       };
 
       # https://nixos.org/manual/nix/stable/command-ref/conf-file.html
-      settings = rec {
+      settings = {
         keep-outputs = true;
         warn-dirty = false;
         download-attempts = 3;
@@ -42,11 +42,15 @@ in {
         # https://nix.dev/recipes/faq#what-to-do-if-a-binary-cache-is-down-or-unreachable
         fallback = true;
 
+        # NixOS appends cache.nixos.org and its key
         substituters = [
-          "https://cache.nixos.org"
           "https://cache.numtide.com"
+          "https://noctalia.cachix.org"
+          "https://pnlt.cachix.org"
         ];
         trusted-public-keys = [
+          "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+          "pnlt.cachix.org-1:YEuiU0A+zxqKfEc1xSml7lYoR2nQc+72+6S+TYZ1JPs="
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
         ];
       };
