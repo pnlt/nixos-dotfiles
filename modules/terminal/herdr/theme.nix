@@ -10,6 +10,7 @@
         name = "terminal";
 
         custom = {
+          active_row_bg = "#2f2b45";
           accent = "#9ccfd8";
           overlay0 = "#6e6a86";
           overlay1 = "#908caa";

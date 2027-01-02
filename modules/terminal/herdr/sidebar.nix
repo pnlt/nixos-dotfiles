@@ -8,11 +8,28 @@
     ownerCell = {
       token = "$owner";
       fg = "#9ccfd8";
+      bold = false;
+      dim = false;
     };
-    withOwner = map (lib.concatMap (cell:
-      [cell]
-      ++ lib.optional (builtins.isAttrs cell && cell.token == "$group_stale") ownerCell
-      ++ lib.optional (builtins.isAttrs cell && cell.token == "$logo_stale") (iconCell // {token = "$tech";})));
+    nameCells = map (token: {
+      inherit token;
+      fg = "#8b8e9c";
+      bold = false;
+      dim = false;
+    }) ["$group" "$group_stale"];
+    titleFirst = lib.concatMap (row: let
+      has = prefix: cell: builtins.isAttrs cell && lib.hasPrefix prefix cell.token;
+      split = lib.partition (has "$title_") row;
+      withTech = lib.concatMap (cell: [cell] ++ lib.optional (has "$logo_stale" cell) (iconCell // {token = "$tech";}));
+    in
+      if lib.any (has "$group_stale") row
+      then []
+      else if split.right == []
+      then [row]
+      else [
+        (map (cell: cell // {bold = true;}) split.right)
+        (withTech split.wrong ++ nameCells ++ [ownerCell])
+      ]);
 
     glyph = hex: builtins.fromJSON ''"\u${hex}"'';
     techColors = {
@@ -59,8 +76,8 @@
   in {
     programs.herdr.settings.ui = {
       sidebar = lib.recursiveUpdate radar.sidebar {
-        agents.rows = withOwner radar.sidebar.agents.rows ++ [["$last"]];
-        agents.rows_by_agent = lib.mapAttrs (_: withOwner) radar.sidebar.agents.rows_by_agent;
+        agents.rows = titleFirst radar.sidebar.agents.rows ++ [["$last"]];
+        agents.rows_by_agent = lib.mapAttrs (_: titleFirst) radar.sidebar.agents.rows_by_agent;
         spaces.rows = withIcon radar.sidebar.spaces.rows;
       };
     };
