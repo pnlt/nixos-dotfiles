@@ -5,7 +5,8 @@
     config,
     ...
   }:
-    with lib; let
+    with lib;
+    let
       cfg = config.programs.hostcmd;
 
       defaultIcon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";

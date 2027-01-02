@@ -108,9 +108,10 @@
       '';
 
       ".gemini/config/mcp_config.json".source = json.generate "agy-mcp" {
-        mcpServers = lib.mapAttrs (_: server:
-          builtins.removeAttrs server ["type" "startup_timeout_sec"])
-        mcpServers;
+        mcpServers =
+          lib.mapAttrs (_: server:
+            builtins.removeAttrs server ["type" "startup_timeout_sec"])
+          mcpServers;
       };
 
       ".gemini/config/hooks.json".source = json.generate "agy-hooks" {
