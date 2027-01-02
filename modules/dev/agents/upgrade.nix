@@ -17,6 +17,13 @@
 
     services.upgraded.enable = true;
 
+    # Tailscale SSH skips PAM for commands, so phone dictation found no sound server.
+    programs.zsh.envExtra = ''
+      if [[ ! -v XDG_RUNTIME_DIR && -d "/run/user/$UID" ]]; then
+        export XDG_RUNTIME_DIR="/run/user/$UID"
+      fi
+    '';
+
     programs.claude-code.settings.hooks =
       lib.genAttrs [
         "SessionStart"
