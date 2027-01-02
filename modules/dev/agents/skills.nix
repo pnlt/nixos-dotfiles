@@ -111,12 +111,14 @@
             src = pkgs.fetchFromGitHub {
               owner = "0xc000022070";
               repo = "skills";
-              rev = "ffeca5ede306cc6143d50a39b336a815e228e0e4";
-              sha256 = "sha256-x+HDiy/kueZYjzMkaH0+hlF3L0MjBgvQ+GwRBbqQZCg=";
+              rev = "6949f8ac8affa28a4f5159db0bd7d877c86310c1";
+              sha256 = "sha256-gIiTA4g59i6P0WI6v3EvWsSugudsBkM7CvjWhSZQZ3E=";
             };
           } {
             plugins = [
               "commit"
+              "app-taste"
+              "app-guidelines"
               "qa-fleet"
               "adversarial-tests"
               "cleanup-disk"
@@ -131,6 +133,7 @@
             };
           } {
             plugins = ["taste-skill"];
+            rename.taste-skill = "web-taste";
           })
       ];
     };
