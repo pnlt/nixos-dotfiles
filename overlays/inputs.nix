@@ -26,6 +26,7 @@ with inputs; [
   (_final: _prev: {hyprscreenshot = hyprscreenshot.packages.${system}.default;})
   (final: _prev: {
     agent-guard = final.callPackage "${luisquin-config}/pkgs/agent-guard" {};
+    chat-clean = final.callPackage "${luisquin-config}/pkgs/chat-clean" {};
     cccstatusline = final.callPackage "${luisquin-config}/pkgs/cccstatusline" {};
     herdr-radar = final.callPackage "${luisquin-config}/pkgs/herdr-radar" {};
     herdr-tmux-bridge = final.callPackage "${luisquin-config}/pkgs/herdr-tmux-bridge" {};

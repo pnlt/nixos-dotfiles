@@ -795,11 +795,11 @@
     "luisquin-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1798082003,
-        "narHash": "sha256-ORAu5IoVd4q3p0n93OlDnn8Vad3RIbW8NJ9jEKkPVC8=",
+        "lastModified": 1798859833,
+        "narHash": "sha256-xRtbhZ1WnscgdHDmM4Md+j8wcRKMeQ+cGlko1wnXswA=",
         "owner": "luisnquin",
         "repo": "nixos-config",
-        "rev": "e49e186a86337e43237cf02d3ba89aa4268ed7fb",
+        "rev": "89933ce45f7b8117e94b70f4cd94ec294d706232",
         "type": "github"
       },
       "original": {
