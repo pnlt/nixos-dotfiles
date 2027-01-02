@@ -120,7 +120,7 @@
         # luisquin wraps this in `strikedddd statusline …` (private input).
         statusLine = {
           "type" = "command";
-          "command" = lib.getExe pkgs.cccstatusline;
+          "command" = "upgraded statusline ${lib.escapeShellArg (lib.getExe pkgs.cccstatusline)}";
           "padding" = 0;
           "refreshInterval" = 5;
         };

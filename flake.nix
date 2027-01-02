@@ -137,6 +137,10 @@
         treefmt-nix.follows = "bun2nix/treefmt-nix";
       };
     };
+    upgrade = {
+      url = "github:0xc000022070/upgrade";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nyx-terminal = {
       url = "github:pnlt/nyx-terminal";
     };

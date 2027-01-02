@@ -132,6 +132,27 @@
         "type": "github"
       }
     },
+    "chi": {
+      "inputs": {
+        "nixpkgs": [
+          "upgrade",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797654624,
+        "narHash": "sha256-kAlEkgPg3crIxDf8BtZ9iFybJyunoUvyIvMB8UBwAUg=",
+        "owner": "0xc000022070",
+        "repo": "chi",
+        "rev": "cbf07afdddf79632acd0557ea0073744ae68c835",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "chi",
+        "type": "github"
+      }
+    },
     "community-umbriel-shaders": {
       "flake": false,
       "locked": {
@@ -1164,6 +1185,7 @@
         "sops-nix": "sops-nix",
         "systems": "systems_4",
         "umbriel": "umbriel",
+        "upgrade": "upgrade",
         "zen-browser": "zen-browser"
       }
     },
@@ -1367,6 +1389,27 @@
       "original": {
         "owner": "noctalia-dev",
         "repo": "umbriel",
+        "type": "github"
+      }
+    },
+    "upgrade": {
+      "inputs": {
+        "chi": "chi",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798657972,
+        "narHash": "sha256-68DkqQSGrEV6Y4pRHiH7r7qMrt5a4NIKGMp+nY0sWgE=",
+        "owner": "0xc000022070",
+        "repo": "upgrade",
+        "rev": "47dedaa5df9f1f89bd41e64cfd56f62f648ca5d7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "upgrade",
         "type": "github"
       }
     },
