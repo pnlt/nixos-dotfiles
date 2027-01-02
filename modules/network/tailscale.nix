@@ -6,6 +6,18 @@
       extraSetFlags = ["--ssh"];
     };
 
+    # Roaming shells for the Upgrade phone app; its engine uses 60001-60999 of the same range.
+    programs.mosh = {
+      enable = true;
+      openFirewall = false;
+    };
+    networking.firewall.interfaces.tailscale0.allowedUDPPortRanges = [
+      {
+        from = 60000;
+        to = 61000;
+      }
+    ];
+
     networking.networkmanager.unmanaged = ["interface-name:tailscale*"];
 
     preservation.preserveAt."/persist".directories = [
