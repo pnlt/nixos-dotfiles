@@ -1,0 +1,66 @@
+name: Cache
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Queue instead of cancelling, so a push does not kill a long codex build.
+concurrency:
+  group: cache-${{ github.ref }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CACHE: pnlt
+
+jobs:
+  missing:
+    name: Find uncached packages
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.missing.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
+        with:
+          name: ${{ env.CACHE }}
+          skipPush: true
+      - id: missing
+        run: |
+          nix eval --json .#checks.x86_64-linux \
+            --apply 'builtins.mapAttrs (_: p: map (o: p.${o}.outPath) p.outputs)' > outputs.json
+          packages=$(jq -r 'to_entries[] | [.key] + .value | join(" ")' outputs.json |
+            while read -ra row; do
+              nix path-info --store "https://$CACHE.cachix.org" "${row[@]:1}" > /dev/null 2>&1 || echo "${row[0]}"
+            done | jq -Rnc '[inputs]')
+          echo "packages=$packages" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.package }}
+    needs: missing
+    if: needs.missing.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.missing.outputs.packages) }}
+    env:
+      PACKAGE: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
+        with:
+          name: ${{ env.CACHE }}
+          skipPush: true
+      - run: nix build -L --no-link --print-out-paths ".#checks.x86_64-linux.$PACKAGE^*" > paths
+      - run: cachix push "$CACHE" < paths
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
