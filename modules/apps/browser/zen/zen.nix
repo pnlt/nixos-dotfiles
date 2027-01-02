@@ -131,7 +131,14 @@
 
         boosts = import ./_boosts-config.nix;
 
-        spaceRouting.defaultExternalRoute = "little-window";
+        spaceRouting = {
+          defaultExternalRoute = "little-window";
+          routes."GitHub" = {
+            reference = "^https?://([^/]+\\.)?github\\.com(/|$)";
+            matchType = "regex";
+            openIn = "most-recent-space";
+          };
+        };
 
         pinsForce = true;
         pinsForceAction = "demote";
