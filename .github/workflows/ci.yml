@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   format:
@@ -27,4 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
+        with:
+          name: pnlt
+          skipPush: true
+      - run: |
+          nix eval --raw .#nixosConfigurations.nyx.config.system.build.toplevel.drvPath
+          nix eval --raw .#homeConfigurations.pnlt.activationPackage.drvPath
       - run: nix flake check --no-build
