@@ -1,0 +1,44 @@
+name: Update inputs
+
+on:
+  schedule:
+    - cron: "0 18 * * 5"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Flake inputs
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: flake-update
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - run: |
+          # An open PR may hold patch fixes, so never overwrite it.
+          if [ "$(gh pr list --head "$BRANCH" --json number --jq length)" != 0 ]; then
+            echo "$BRANCH already has an open PR"
+            exit 0
+          fi
+
+          nix flake update
+          if git diff --quiet flake.lock; then
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(flake): update inputs" flake.lock
+          git push --force origin "HEAD:$BRANCH"
+          gh pr create --head "$BRANCH" --title "chore(flake): update inputs" \
+            --body "Merge once CI and Cache are green; nyx then downloads the builds."
+
+          # Pushes and PRs made with GITHUB_TOKEN start no workflows; dispatches do.
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh workflow run cache.yml --ref "$BRANCH"
