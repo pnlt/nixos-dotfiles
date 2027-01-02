@@ -23,6 +23,7 @@
         # herdr relays kitty graphics (placeholders, shm) but answers XTVERSION as
         # itself, and Claude Code only trusts kitty or ghostty there.
         CLAUDE_CODE_FORCE_TERMINAL_IMAGES = "1";
+        CLAUDE_CODE_RESUME_INTERRUPTED_TURN = "1";
       };
 
       settings = {

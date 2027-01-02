@@ -5,6 +5,7 @@
     lib,
     ...
   }: let
+    # A fork of a busy session looks cut off too and would repeat its work.
     fork = pkgs.writeShellApplication {
       name = "herdr-fork";
       runtimeInputs = [config.programs.herdr.package pkgs.jq];
@@ -15,7 +16,7 @@
           herdr notification show "fork" --body "focused pane has no claude session"
           exit 0
         fi
-        new=$(herdr pane split "$HERDR_ACTIVE_PANE_ID" --direction right --cwd "$(jq -r .cwd <<<"$pane")" --focus | jq -r .result.pane.pane_id)
+        new=$(herdr pane split "$HERDR_ACTIVE_PANE_ID" --direction right --cwd "$(jq -r .cwd <<<"$pane")" --env CLAUDE_CODE_RESUME_INTERRUPTED_TURN=0 --focus | jq -r .result.pane.pane_id)
         herdr pane run "$new" "claude --resume $id --fork-session"
       '';
     };
