@@ -194,11 +194,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798700670,
-        "narHash": "sha256-IC4dhSKqEpDyxFkHgQRC+p+Rt6Lbb0Fs65D2xtvswm0=",
+        "lastModified": 1798904613,
+        "narHash": "sha256-Q9ePM6Jexry7Yk9v3mHT15w4uv9+tjUiZzLkeorBDd4=",
         "owner": "Mic92",
         "repo": "direnv-instant",
-        "rev": "d0d4010a1e5add2594c8b766dae5faa2819bdae0",
+        "rev": "4791dc2c0f76b2d793e9a1ccdad5c08c3991c091",
         "type": "github"
       },
       "original": {
@@ -464,11 +464,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798895878,
-        "narHash": "sha256-1VS+rk+viirlz4ZMU34iqhhE6Yp4T6pfYtmfKvNjvPs=",
+        "lastModified": 1798902989,
+        "narHash": "sha256-BT7TnZ0a0IQVWRgzQf3TjtEW255GQiEuWNE6MsmbmFg=",
         "owner": "anomalyco",
         "repo": "hex",
-        "rev": "22b192e6b59465c42bb35f363516351450855cdf",
+        "rev": "c2882fea0af10b7d27d5dae2febcf2e0be4775ca",
         "type": "github"
       },
       "original": {
